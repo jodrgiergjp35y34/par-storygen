@@ -223,7 +223,7 @@ class SettingsScreen(Screen[None]):
         )
         self._model_input = Input(
             value=app_state.DEFAULT_TEXT_MODEL,
-            placeholder="e.g. gpt-6-luna",
+            placeholder=tr("e.g. gpt-6-luna"),
             id="provider-model",
         )
         self._base_url_input = Input(
@@ -235,7 +235,7 @@ class SettingsScreen(Screen[None]):
         )
         self._text_api_key_input = Input(
             value="",
-            placeholder="Leave blank to use env var",
+            placeholder=tr("Leave blank to use env var"),
             id="text-api-key",
             password=True,
         )
@@ -257,7 +257,7 @@ class SettingsScreen(Screen[None]):
         )
         self._image_model_input = Input(
             value=app_state.DEFAULT_IMAGE_MODEL,
-            placeholder="e.g. gpt-image-2",
+            placeholder=tr("e.g. gpt-image-2"),
             id="image-provider-model",
         )
         self._image_base_url_input = Input(
@@ -267,7 +267,7 @@ class SettingsScreen(Screen[None]):
         )
         self._image_api_key_input = Input(
             value="",
-            placeholder="Leave blank to use env var",
+            placeholder=tr("Leave blank to use env var"),
             id="image-api-key",
             password=True,
         )
@@ -292,7 +292,7 @@ class SettingsScreen(Screen[None]):
         )
         self._fallback_model_input = Input(
             value="",
-            placeholder="e.g. gemini-3-pro-image-preview",
+            placeholder=tr("e.g. gemini-3-pro-image-preview"),
             id="image-fallback-model",
             disabled=True,
         )
@@ -323,7 +323,7 @@ class SettingsScreen(Screen[None]):
         )
         self._character_image_model_input = Input(
             value=app_state.DEFAULT_CHARACTER_IMAGE_MODEL,
-            placeholder="e.g. gpt-image-2",
+            placeholder=tr("e.g. gpt-image-2"),
             id="character-image-provider-model",
         )
         self._character_image_base_url_input = Input(
@@ -333,7 +333,7 @@ class SettingsScreen(Screen[None]):
         )
         self._char_image_api_key_input = Input(
             value="",
-            placeholder="Leave blank to use env var",
+            placeholder=tr("Leave blank to use env var"),
             id="char-image-api-key",
             password=True,
         )
@@ -359,7 +359,7 @@ class SettingsScreen(Screen[None]):
             id="default-tone-preset",
         )
         self._tone_descriptor = Input(
-            placeholder="Custom tone descriptor (e.g. melancholy comedy)",
+            placeholder=tr("Custom tone descriptor (e.g. melancholy comedy)"),
             id="default-tone-descriptor",
         )
         self._style_select = Select(
@@ -369,7 +369,7 @@ class SettingsScreen(Screen[None]):
             id="default-style",
         )
         self._art_style_input = Input(
-            placeholder="e.g. children's story book, watercolor, noir comic",
+            placeholder=tr("e.g. children's story book, watercolor, noir comic"),
             id="default-art-style",
         )
         self._length_input = Input(
@@ -422,13 +422,13 @@ class SettingsScreen(Screen[None]):
         )
         self._tts_api_key_input = Input(
             value="",
-            placeholder="Leave blank to use env var",
+            placeholder=tr("Leave blank to use env var"),
             id="tts-api-key",
             password=True,
         )
         self._tts_voice_select: Select[str] = Select(
             [],
-            prompt="Select a voice",
+            prompt=tr("Select a voice"),
             allow_blank=True,
             id="tts-voice-select",
         )
@@ -634,7 +634,7 @@ class SettingsScreen(Screen[None]):
     def _refresh_api_key_status(self, provider: str) -> None:
         env_name = api_key_env_var(cast(Provider, provider))
         if env_name is None:
-            self._api_key_status.update("API key: not required (local)")
+            self._api_key_status.update(tr("API key: not required (local)"))
             return
         persisted = self._text_api_key_input.value.strip()
         present = bool(os.environ.get(env_name))
@@ -1010,7 +1010,7 @@ class SettingsScreen(Screen[None]):
     def _refresh_tts_api_key_status(self, provider: str) -> None:
         env_name = app_state.TTS_API_KEY_ENV.get(provider)
         if env_name is None:
-            self._tts_api_key_status.update("API key: not required (local)")
+            self._tts_api_key_status.update(tr("API key: not required (local)"))
             return
         present = bool(os.environ.get(env_name))
         mark = "present" if present else "missing"
