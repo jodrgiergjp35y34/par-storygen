@@ -552,3 +552,14 @@ def test_build_beat_prompt_marks_player_character_and_hides_player_memories() ->
     prompt = _build_beat_prompt(save, "root", "continue")
     assert "[hero] Hero [PLAYER-CONTROLLED PROTAGONIST]" in prompt
     assert "This should never be presented as an NPC memory." not in prompt
+
+
+def test_beat_system_prompt_protects_established_cast_profiles() -> None:
+    prompt = beat_system_prompt(
+        theme=Theme(title="t", setting="s", premise="p", keywords=[]),
+        tone=Tone(preset="serious"),
+        narration_style="third_person",
+    )
+    assert "Existing CAST entries are established profiles" in prompt
+    assert "never re-create, rename, re-identify, or alter their backstory" in prompt
+    assert "new unique ID" in prompt
