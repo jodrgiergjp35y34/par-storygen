@@ -136,6 +136,7 @@ async def wizard_confirm(
         tone=tone,
         narration_style=body.narration_style,  # pyright: ignore[reportArgumentType]
         characters=characters,
+        player_character_id=body.player_character_id,
         art_style=body.art_style,
         target_major_beats=body.target_major_beats,
         reader_level=body.reader_level,  # pyright: ignore[reportArgumentType]
