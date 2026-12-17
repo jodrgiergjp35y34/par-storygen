@@ -2488,6 +2488,78 @@ async def test_pipeline_merges_character_memory_updates(
     assert mira.memories[0].updated_at_node_id != "pending"
 
 
+@pytest.mark.asyncio
+async def test_pipeline_updates_npc_to_npc_relationship_and_both_personal_memories(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """An NPC-only event updates the social graph and each participant's recollection."""
+    save = _bootstrap_save(tmp_path, monkeypatch)
+    from storygen.core.models import (
+        CharacterMemoryUpdate,
+        Relationship,
+        RelationshipType,
+    )
+
+    save.characters.extend([_char("aria", "Aria"), _char("bram", "Bram")])
+    beat = StoryBeat(
+        narration="While the protagonist is elsewhere, Aria and Bram escape the collapsed passage together.",
+        choices=[Choice(id="c1", text="return to the others")],
+        is_major=False,
+        is_ending=False,
+        relationship_updates=[
+            Relationship(
+                char_a_id="aria",
+                char_b_id="bram",
+                type=RelationshipType.ALLY,
+                strength=3,
+                context="They relied on each other to escape the collapsed passage.",
+                updated_at_node_id="pending",
+            )
+        ],
+        character_memory_updates=[
+            CharacterMemoryUpdate(
+                character_id="aria",
+                text="Bram helped her escape the collapsed passage.",
+                kind="favor",
+                importance=3,
+            ),
+            CharacterMemoryUpdate(
+                character_id="bram",
+                text="Aria helped him escape the collapsed passage.",
+                kind="favor",
+                importance=3,
+            ),
+        ],
+    )
+    pipeline = BeatPipeline(
+        beat_agent=FakeBeatAgent(beat),
+        illustration_agent=FakeIllustrationAgent(
+            IllustrationPlan(
+                should_illustrate=False,
+                image_prompt="",
+                featured_character_ids=[],
+                reasoning="",
+            )
+        ),
+        summary_agent=None,
+        image_provider=FakeImageProvider(),
+        callbacks=PipelineCallbacks(),
+    )
+
+    await pipeline.advance(save, from_node_id="root", choice_id="c1")
+
+    relationship = next(r for r in save.relationships if {r.char_a_id, r.char_b_id} == {"aria", "bram"})
+    assert relationship.type == RelationshipType.ALLY
+    assert relationship.strength == 3
+    assert relationship.updated_at_node_id in save.nodes
+    aria = next(c for c in save.characters if c.id == "aria")
+    bram = next(c for c in save.characters if c.id == "bram")
+    assert aria.memories[0].text == "Bram helped her escape the collapsed passage."
+    assert bram.memories[0].text == "Aria helped him escape the collapsed passage."
+    assert aria.memories[0].updated_at_node_id == relationship.updated_at_node_id
+    assert bram.memories[0].updated_at_node_id == relationship.updated_at_node_id
+
+
 # --- Relationship merge tests ---
 
 
