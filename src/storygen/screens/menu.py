@@ -9,6 +9,7 @@ from textual.containers import Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header
 
+from storygen.i18n import tr
 from storygen.storage.app_state import last_story_id
 from storygen.storage.paths import game_dir
 from storygen.storage.save import load_game
@@ -30,25 +31,25 @@ class MenuScreen(Screen[None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("r", "resume_story", "Resume Last"),
-        ("n", "new_story", "New Story"),
-        ("k", "quick_start", "Quick Start"),
-        ("l", "load_story", "Existing Stories"),
-        ("c", "characters", "Characters"),
-        ("s", "settings", "Settings"),
-        ("q", "quit", "Quit"),
+        ("r", "resume_story", tr("Resume Last")),
+        ("n", "new_story", tr("New Story")),
+        ("k", "quick_start", tr("Quick Start")),
+        ("l", "load_story", tr("Existing Stories")),
+        ("c", "characters", tr("Characters")),
+        ("s", "settings", tr("Settings")),
+        ("q", "quit", tr("Quit")),
     ]
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
         with Vertical(id="menu"):
-            yield Button("Resume Last Story", id="btn-resume", variant="primary")
-            yield Button("New Story", id="btn-new")
-            yield Button("Quick Start", id="btn-quick", variant="success")
-            yield Button("Existing Stories", id="btn-load")
-            yield Button("Characters", id="btn-characters")
-            yield Button("Settings", id="btn-settings")
-            yield Button("Quit", id="btn-quit")
+            yield Button(tr("Resume Last Story"), id="btn-resume", variant="primary")
+            yield Button(tr("New Story"), id="btn-new")
+            yield Button(tr("Quick Start"), id="btn-quick", variant="success")
+            yield Button(tr("Existing Stories"), id="btn-load")
+            yield Button(tr("Characters"), id="btn-characters")
+            yield Button(tr("Settings"), id="btn-settings")
+            yield Button(tr("Quit"), id="btn-quit")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -77,17 +78,17 @@ class MenuScreen(Screen[None]):
             return
         game_id = last_story_id()
         if game_id is None:
-            self.notify("No previous story to resume.", severity="warning", timeout=5)
+            self.notify(tr("No previous story to resume."), severity="warning", timeout=5)
             return
         if not game_dir(game_id).exists():
             self._refresh_resume_button()
-            self.notify("Last story was deleted.", severity="warning", timeout=5)
+            self.notify(tr("Last story was deleted."), severity="warning", timeout=5)
             return
         try:
             save = load_game(game_id)
         except FileNotFoundError:
             self._refresh_resume_button()
-            self.notify("Last story no longer exists.", severity="warning", timeout=5)
+            self.notify(tr("Last story no longer exists."), severity="warning", timeout=5)
             return
         self.run_worker(app._start_game(save), name="resume-from-menu")  # pyright: ignore[reportPrivateUsage]
 
@@ -104,7 +105,7 @@ class MenuScreen(Screen[None]):
         from storygen.core.presets import load_all_presets
 
         if not load_all_presets():
-            self.notify("No presets available", severity="warning", timeout=5)
+            self.notify(tr("No presets available"), severity="warning", timeout=5)
             return
         self.app.push_screen("preset_picker")  # pyright: ignore[reportUnknownMemberType]
 
