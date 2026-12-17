@@ -53,7 +53,7 @@ class IntroScreen(Screen[None]):
         title_art = fig.renderText("PAR") + "\n" + fig.renderText("STORYGEN")
         with Vertical(id="splash-container"):
             yield Static(gradient_text(title_art), id="splash-title")
-            yield Static("AI-driven choose-your-own-adventure", id="splash-subtitle")
+            yield Static(tr("AI-driven choose-your-own-adventure"), id="splash-subtitle")
 
     def on_mount(self) -> None:
         self.set_timer(_SPLASH_DURATION, self._dismiss)
@@ -63,3 +63,4 @@ class IntroScreen(Screen[None]):
 
     def on_key(self, event: object) -> None:
         self._dismiss()
+from storygen.i18n import tr
