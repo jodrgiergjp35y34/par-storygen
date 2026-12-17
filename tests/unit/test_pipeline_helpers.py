@@ -24,6 +24,7 @@ from storygen.pipeline_prompts import (
     resolve_chosen_text as _resolve_chosen_text,
 )
 from storygen.storage.save import GameSave
+from storygen.llm.prompts import beat_system_prompt
 
 
 def _node(
@@ -235,7 +236,7 @@ def test_pacing_hint_moderate_tension_at_mid_depth() -> None:
 
 def test_pacing_hint_moderate_climax_at_high_depth() -> None:
     result = _pacing_hint_for_depth(8, 10, "moderate")
-    assert "tightening" in result
+    assert "may be approaching an important turning point" in result
 
 
 def test_pacing_hint_slow_gives_more_room() -> None:
@@ -387,3 +388,25 @@ def test_build_beat_prompt_labels_opening_blurb_not_other_beats() -> None:
     assert "- [Opening blurb — marketing copy, not in-story narration] Buy this book now!" in prompt
     assert "- A real beat." in prompt
     assert prompt.count("[Opening blurb") == 1
+
+
+def test_beat_system_prompt_allows_story_to_continue_after_central_conflict() -> None:
+    prompt = beat_system_prompt(
+        theme=Theme(title="t", setting="s", premise="p", keywords=[]),
+        tone=Tone(preset="serious"),
+        narration_style="third_person",
+        target_major_beats=10,
+    )
+    assert "Resolving the premise's central conflict does NOT automatically end the story" in prompt
+    assert "a changed objective" in prompt
+    assert "Never force an ending merely because a target length has been reached" in prompt
+
+
+def test_beat_system_prompt_only_ends_when_no_meaningful_next_action_remains() -> None:
+    prompt = beat_system_prompt(
+        theme=Theme(title="t", setting="s", premise="p", keywords=[]),
+        tone=Tone(preset="serious"),
+        narration_style="third_person",
+    )
+    assert "there is no meaningful next action the player" in prompt
+    assert "only an actual ending may use choices=[]" in prompt
