@@ -14,6 +14,7 @@ from storygen.core.models import (
     Character,
     IllustrationPlan,
     StoryBeat,
+    StoryOutline,
     TextProviderConfig,
     Theme,
     Tone,
@@ -25,6 +26,7 @@ from storygen.llm.agents import (
     build_character_agent,
     build_illustration_agent,
     build_summary_agent,
+    build_story_outline_agent,
     build_theme_agent,
 )
 from storygen.llm.provider_factory import build_text_model
@@ -92,6 +94,8 @@ async def test_summary_agent_exists() -> None:
     model = TestModel()
     agent = build_summary_agent(model)
     assert agent is not None
+    outline_agent = build_story_outline_agent(model)
+    assert outline_agent.output_type is StoryOutline
 
 
 @pytest.mark.asyncio
@@ -168,11 +172,11 @@ def test_agent_factories_accept_every_provider_model(
 
 @pytest.mark.parametrize("native_output", [False, True])
 @pytest.mark.parametrize(
-    "kind", ["character", "catalog", "beat", "illustration", "summary", "recap", "adapt"]
+    "kind", ["character", "catalog", "beat", "illustration", "summary", "recap", "adapt", "outline"]
 )
 async def test_all_structured_agents_output_modes(kind: str, native_output: bool) -> None:
     """Exercise actual JSON parsing, including pydantic-ai's list wrapper."""
-    from storygen.core.models import Recap, Summary
+    from storygen.core.models import Recap, StoryOutline, Summary
     from storygen.llm.agents import build_catalog_character_agent, build_recap_agent
 
     theme = Theme(title="t", setting="s", premise="p", keywords=[])
@@ -199,6 +203,7 @@ async def test_all_structured_agents_output_modes(kind: str, native_output: bool
         "summary": {"text": "A tale."},
         "recap": {"text": "Previously..."},
         "adapt": {"backstory": "A new past."},
+        "outline": {"summary": "A journey.", "major_events": ["A discovery"], "possible_directions": ["Travel"], "open_threads": ["A secret"]},
     }
     model = (
         TestModel(
@@ -226,6 +231,7 @@ async def test_all_structured_agents_output_modes(kind: str, native_output: bool
         "adapt": lambda: build_adapt_backstory_agent(
             model, theme=theme, native_output=native_output
         ),
+        "outline": lambda: build_story_outline_agent(model, native_output=native_output),
     }
     agent = factories[kind]()
     result = await agent.run("Generate the requested output.")
@@ -237,6 +243,7 @@ async def test_all_structured_agents_output_modes(kind: str, native_output: bool
         "summary": Summary,
         "recap": Recap,
         "adapt": AdaptedBackstory,
+        "outline": StoryOutline,
     }[kind]
     assert isinstance(result.output, expected)
     if isinstance(result.output, list):
