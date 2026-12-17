@@ -13,7 +13,7 @@ def _language_instruction() -> str:
     """Keep generated story content in the selected interface language."""
     if get_language() == "ja":
         return (
-            "\\n\\nLANGUAGE REQUIREMENT: Write all user-facing story content in natural, fluent Japanese. "
+            "\n\nLANGUAGE REQUIREMENT: Write all user-facing story content in natural, fluent Japanese. "
             "This includes titles, settings, premises, character names and profiles, narration, "
             "dialogue, choices, summaries, and recaps. Keep the required structured output fields "
             "and schema unchanged. Do not switch to English unless the user explicitly asks."
@@ -386,7 +386,7 @@ def summary_system_prompt() -> str:
         " situation — where the characters are and what is immediately"
         " happening; (4) open threads — unresolved questions, dangers, and"
         " promises; (5) established facts that must not be contradicted"
-        " later (injuries, items carried, revelations, deadlines). Do not
+        " later (injuries, items carried, revelations, deadlines). Do not"
         " retell dialogue verbatim. Return { text: str }." + _language_instruction()
     )
 
