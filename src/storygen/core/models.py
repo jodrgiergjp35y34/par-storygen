@@ -163,6 +163,24 @@ class Relationship(BaseModel):
         return self
 
 
+class CharacterMemory(BaseModel):
+    """A durable memory retained by one character."""
+
+    text: str = Field(description="A concise fact or personal recollection.")
+    kind: str = Field(default="event", description="conversation, promise, favor, betrayal, impression, or event")
+    importance: int = Field(default=2, ge=1, le=3)
+    updated_at_node_id: NodeId
+
+
+class CharacterMemoryUpdate(BaseModel):
+    """A new or revised memory to attach to a character after one beat."""
+
+    character_id: CharacterId
+    text: str
+    kind: str = "event"
+    importance: int = Field(default=2, ge=1, le=3)
+
+
 class Character(BaseModel):
     """A character who appears in the story."""
 
@@ -178,6 +196,7 @@ class Character(BaseModel):
     outfits: list[CharacterOutfit] = Field(default_factory=list[CharacterOutfit])
     current_outfit_id: str | None = None
     reference_image_path: str | None = None
+    memories: list[CharacterMemory] = Field(default_factory=list[CharacterMemory])
 
     @model_validator(mode="after")
     def _ensure_backstory_summary(self) -> Character:
@@ -212,6 +231,7 @@ class StoryBeat(BaseModel):
     is_ending: bool
     new_characters: list[Character] = Field(default_factory=list[Character])
     relationship_updates: list[Relationship] = Field(default_factory=list[Relationship])
+    character_memory_updates: list[CharacterMemoryUpdate] = Field(default_factory=list[CharacterMemoryUpdate])
 
     @model_validator(mode="after")
     def _validate_ending_choices(self) -> StoryBeat:
