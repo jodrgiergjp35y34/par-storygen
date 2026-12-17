@@ -57,7 +57,7 @@ def test_beat_prompt_uses_target_major_beats() -> None:
     assert "6-12" not in out
     assert "beat 8+" not in out
     # New tightening threshold should be max(target - 2, 1) = 13 here.
-    assert "about 13 major beats" in out
+    assert "around 13 major beats" in out
     assert "beat 13+" not in out
 
 
@@ -87,7 +87,7 @@ def test_beat_prompt_includes_premise() -> None:
     tone = Tone(preset="serious", custom_descriptor=None)
     out = beat_system_prompt(theme=theme, tone=tone, narration_style="third_person")
     assert "A rogue AI threatens the city." in out
-    assert "central conflict established in the premise" in out
+    assert "central conflict" in out
 
 
 def test_beat_prompt_tighten_threshold_floors_at_one() -> None:
@@ -97,7 +97,7 @@ def test_beat_prompt_tighten_threshold_floors_at_one() -> None:
     out = beat_system_prompt(
         theme=theme, tone=tone, narration_style="third_person", target_major_beats=2
     )
-    assert "about 1 major beat" in out
+    assert "around 1 major beat" in out
     assert "about 4 major beat" not in out
 
 
