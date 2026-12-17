@@ -50,6 +50,7 @@ from storygen.screens.controllers.wizard_summary import build_confirm_summary
 from storygen.screens.library_browser import CharacterCatalogScreen, LibraryPick
 from storygen.storage import app_state, paths
 from storygen.storage.library import LibraryCharacter, library_portrait_path
+from storygen.i18n import tr
 from storygen.storage.save import (
     GameSave,
     NarrationStyle,
@@ -93,21 +94,21 @@ _TonePreset = Literal[
 
 
 TONE_PRESETS: list[tuple[str, str]] = [
-    ("Silly", "silly"),
-    ("Serious", "serious"),
-    ("Dark", "dark"),
-    ("Whimsical", "whimsical"),
-    ("Mysterious", "mysterious"),
-    ("Romantic", "romantic"),
-    ("Action", "action"),
-    ("Unexpected", "unexpected"),
-    ("Custom (use descriptor below)", "custom"),
+    (tr("Silly"), "silly"),
+    (tr("Serious"), "serious"),
+    (tr("Dark"), "dark"),
+    (tr("Whimsical"), "whimsical"),
+    (tr("Mysterious"), "mysterious"),
+    (tr("Romantic"), "romantic"),
+    (tr("Action"), "action"),
+    (tr("Unexpected"), "unexpected"),
+    (tr("Custom (use descriptor below)"), "custom"),
 ]
 
 STYLE_OPTIONS: list[tuple[str, str]] = [
-    ("First Person", "first_person"),
-    ("Third Person", "third_person"),
-    ("Fourth Wall (characters can address player)", "fourth_wall"),
+    (tr("First Person"), "first_person"),
+    (tr("Third Person"), "third_person"),
+    (tr("Fourth Wall (characters can address player)"), "fourth_wall"),
 ]
 
 READER_LEVEL_OPTIONS: list[tuple[str, str]] = [
@@ -157,9 +158,9 @@ class WizardScreen(Screen[None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("escape", "app.pop_screen", "Back"),
-        ("ctrl+l", "add_from_library", "Add from Library"),
-        ("ctrl+i", "import_reference_image", "Import Image"),
+        ("escape", "app.pop_screen", tr("Back")),
+        ("ctrl+l", "add_from_library", tr("Import from Library")),
+        ("ctrl+i", "import_reference_image", "参考画像を読み込む"),
     ]
 
     current_step: reactive[WizardStep] = reactive(WizardStep.THEME)
@@ -219,7 +220,7 @@ class WizardScreen(Screen[None]):
         )
         self._tone_descriptor = Input(
             value=defaults.tone_descriptor,
-            placeholder="Custom tone descriptor (e.g. melancholy comedy)",
+            placeholder=tr("Custom tone descriptor (e.g. melancholy comedy)"),
             id="wizard-tone-custom",
         )
         self._style_select = Select(
@@ -230,7 +231,7 @@ class WizardScreen(Screen[None]):
         )
         self._art_style_input = Input(
             value=self._art_style,
-            placeholder="e.g. children's story book, watercolor, noir comic",
+            placeholder=tr("e.g. children's story book, watercolor, noir comic"),
             id="wizard-art-style",
         )
         self._length_input = Input(
@@ -262,18 +263,18 @@ class WizardScreen(Screen[None]):
         self._cast_list = Static("", id="wizard-cast-list")
         self._player_character_select = Select(
             [],
-            prompt="Choose the player-controlled protagonist",
+            prompt=tr("Choose the player-controlled protagonist"),
             allow_blank=True,
             id="wizard-player-character",
         )
         self._confirm_summary = Static("", id="wizard-confirm-summary")
         self._progress = Static("", id="wizard-progress")
-        self._next_button = Button("Next", id="btn-next")
-        self._library_button = Button("Import from Library", id="btn-library", variant="primary")
-        self._preset_button: Button = Button("Load Preset", id="btn-preset", variant="primary")
-        self._save_preset_button: Button = Button("Save as Preset", id="btn-save-preset")
+        self._next_button = Button(tr("Next"), id="btn-next")
+        self._library_button = Button(tr("Import from Library"), id="btn-library", variant="primary")
+        self._preset_button: Button = Button(tr("Load Preset"), id="btn-preset", variant="primary")
+        self._save_preset_button: Button = Button(tr("Save as Preset"), id="btn-save-preset")
         self._save_to_catalog_checkbox = Checkbox(
-            "Save generated characters to catalog",
+            tr("Save generated characters to catalog"),
             value=defaults.save_to_catalog,
             id="wizard-save-catalog",
         )
@@ -569,7 +570,7 @@ class WizardScreen(Screen[None]):
         ]
 
     def _render_step(self) -> None:
-        self._step_label.update(f"Step: {self.current_step.name}")
+        self._step_label.update(f"{tr('Step:')} {self.current_step.name}")
         # Hide every step widget; the active step re-shows what it needs.
         for widget in self._step_widgets():
             # _step_widgets returns a heterogeneous Iterable[Widget]; pyright can't
@@ -577,20 +578,20 @@ class WizardScreen(Screen[None]):
             widget.display = False  # pyright: ignore[reportAttributeAccessIssue]
 
         if self.current_step == WizardStep.THEME:
-            self._hint.update("Describe your story setting, or leave blank for a surprise.")
+            self._hint.update(tr("Describe your story setting, or leave blank for a surprise."))
             self._theme_area.display = True
             self._preset_button.display = True
             self._theme_area.focus()
         elif self.current_step == WizardStep.TONE:
-            self._hint.update("Pick a tone preset. Choose Custom to enter your own descriptor.")
+            self._hint.update(tr("Pick a tone preset. Choose Custom to enter your own descriptor."))
             self._tone_select.display = True
             self._tone_descriptor.display = cast(str, self._tone_select.value) == "custom"
         elif self.current_step == WizardStep.STYLE:
-            self._hint.update("Choose narration style.")
+            self._hint.update(tr("Choose narration style."))
             self._style_select.display = True
         elif self.current_step == WizardStep.ART_STYLE:
             self._hint.update(
-                "Describe the visual style for illustrations (applied to portraits"
+                tr("Describe the visual style for illustrations (applied to portraits")
                 " and scene images)."
             )
             self._art_style_input.display = True
@@ -607,7 +608,7 @@ class WizardScreen(Screen[None]):
             self._pacing_input.display = True
         elif self.current_step == WizardStep.READER_LEVEL:
             self._hint.update(
-                "Select the target reader age range. This adjusts vocabulary,"
+                tr("Select the target reader age range. This adjusts vocabulary,")
                 " sentence complexity, and thematic depth."
             )
             self._reader_level_select.display = True
@@ -625,7 +626,7 @@ class WizardScreen(Screen[None]):
             self._refresh_cast_list()
         elif self.current_step == WizardStep.CONFIRM:
             self._hint.update(
-                "Choose which character you control. The AI will not decide this"
+                tr("Choose which character you control. The AI will not decide this")
                 " character's unchosen actions, dialogue, or private thoughts."
             )
             self._player_character_select.display = True
@@ -970,7 +971,7 @@ class WizardScreen(Screen[None]):
 
 def _label_for_step(step: WizardStep) -> str:
     if step == WizardStep.CHARACTERS:
-        return "Generate Characters"
+        return tr("Generate Characters")
     if step == WizardStep.CONFIRM:
-        return "Begin Story"
-    return "Next"
+        return tr("Begin Story")
+    return tr("Next")
