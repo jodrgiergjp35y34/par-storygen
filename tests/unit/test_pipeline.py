@@ -2502,7 +2502,10 @@ async def test_pipeline_updates_npc_to_npc_relationship_and_both_personal_memori
 
     save.characters.extend([_char("aria", "Aria"), _char("bram", "Bram")])
     beat = StoryBeat(
-        narration="While the protagonist is elsewhere, Aria and Bram escape the collapsed passage together.",
+        narration=(
+            "While the protagonist is elsewhere, Aria and Bram escape "
+            "the collapsed passage together."
+        ),
         choices=[Choice(id="c1", text="return to the others")],
         is_major=False,
         is_ending=False,
@@ -2548,7 +2551,9 @@ async def test_pipeline_updates_npc_to_npc_relationship_and_both_personal_memori
 
     await pipeline.advance(save, from_node_id="root", choice_id="c1")
 
-    relationship = next(r for r in save.relationships if {r.char_a_id, r.char_b_id} == {"aria", "bram"})
+    relationship = next(
+        r for r in save.relationships if {r.char_a_id, r.char_b_id} == {"aria", "bram"}
+    )
     assert relationship.type == RelationshipType.ALLY
     assert relationship.strength == 3
     assert relationship.updated_at_node_id in save.nodes
