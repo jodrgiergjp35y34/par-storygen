@@ -77,7 +77,7 @@ class RegenPickerModal(Screen[str | None]):
                 yield Button(tr("Regen beat   [b]"), id="btn-beat", disabled=not self._can_beat)
                 yield Button(tr("Regen audio  [a]"), id="btn-audio", disabled=not self._can_audio)
             with Vertical(id="regen-cancel"):
-                yield Button(tr(tr("Cancel")), id="btn-cancel")
+                yield Button(tr("Cancel"), id="btn-cancel")
         yield Footer()
 
     def _pick(self, action: str) -> None:
