@@ -279,8 +279,12 @@ class WizardFlow:
         """
         game_id = UUID(self._game_id)
         paths.ensure_game_dirs(str(game_id))
-        if player_character_id is not None and player_character_id not in {c.id for c in characters}:
-            raise ValueError(f"player_character_id {player_character_id!r} is not in the initial cast")
+        if player_character_id is not None and player_character_id not in {
+            character.id for character in characters
+        }:
+            raise ValueError(
+                f"player_character_id {player_character_id!r} is not in the initial cast"
+            )
 
         art_on = app_state.art_enabled()
         import_map = library_import_ids or {}
