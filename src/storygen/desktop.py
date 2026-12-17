@@ -11,7 +11,7 @@ import sys
 from collections.abc import Callable
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QColor, QPainter
 from storygen.desktop_wizard import DesktopWizardPage
 from storygen.desktop_audio import UiSounds
 
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QLabel,
     QMainWindow,
+    QFrame,
     QPushButton,
     QSizePolicy,
     QStackedWidget,
@@ -57,6 +58,62 @@ QScrollBar:vertical { background: #211b3d; width: 12px; }
 QScrollBar::handle:vertical { background: #7563b0; min-height: 24px; border-radius: 4px; }
 QLabel#status { color: #9cf0a8; font-size: 11px; }
 """
+
+
+class PixelWorldBanner(QWidget):
+    """A hand-drawn pixel-art landscape, rendered natively at runtime."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setMinimumHeight(245)
+        self.setMaximumHeight(310)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    def paintEvent(self, event: object) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        w, h = self.width(), self.height()
+
+        def rect(x: float, y: float, rw: float, rh: float, color: str) -> None:
+            painter.fillRect(int(x), int(y), int(rw), int(rh), QColor(color))
+
+        painter.fillRect(self.rect(), QColor("#25204a"))
+        # Twilight sky and blocky stars.
+        rect(0, 0, w, h * .68, "#30285d")
+        for x, y, size in [(0.08,.18,4),(.18,.34,3),(.31,.13,4),(.47,.27,3),
+                           (.62,.12,4),(.78,.3,3),(.9,.16,4),(.7,.48,3)]:
+            rect(w*x, h*y, size, size, "#ffe58a")
+        # Pixel clouds.
+        for x, y in [(0.13,.28),(.72,.22)]:
+            rect(w*x, h*y, 48, 10, "#7771a9")
+            rect(w*x+12, h*y-8, 28, 10, "#7771a9")
+            rect(w*x+7, h*y+10, 40, 5, "#7771a9")
+        # Distant mountains.
+        for x, y, width in [(0.02,.5,.26),(.27,.43,.3),(.57,.5,.25),(.8,.45,.24)]:
+            rect(w*x, h*y, w*width, h*.32, "#4b568c")
+            rect(w*(x+.05), h*(y-.08), w*(width-.1), h*.1, "#4b568c")
+            rect(w*(x+.1), h*(y-.15), w*(width-.2), h*.08, "#4b568c")
+        # Castle silhouette on the ridge.
+        cx, cy = w*.68, h*.37
+        rect(cx, cy+25, 112, 82, "#292447")
+        rect(cx+15, cy+7, 25, 100, "#292447")
+        rect(cx+72, cy+1, 25, 106, "#292447")
+        rect(cx+21, cy, 13, 10, "#ffca5c")
+        rect(cx+78, cy-6, 13, 10, "#ffca5c")
+        rect(cx+48, cy+48, 18, 59, "#e78bba")
+        rect(cx+53, cy+57, 8, 13, "#ffe58a")
+        # Foreground hills and path.
+        rect(0, h*.72, w, h*.28, "#286c69")
+        rect(0, h*.79, w*.38, h*.21, "#32877a")
+        rect(w*.56, h*.77, w*.44, h*.23, "#235c62")
+        rect(w*.38, h*.84, w*.22, h*.16, "#d39a58")
+        rect(w*.44, h*.8, w*.13, h*.08, "#d39a58")
+        # Tiny trees.
+        for x, y in [(0.08,.68),(.23,.72),(.87,.69),(.94,.76)]:
+            rect(w*x+5, h*y+15, 6, 20, "#513d50")
+            rect(w*x, h*y+7, 16, 16, "#173f52")
+            rect(w*x+3, h*y, 10, 13, "#1e665d")
+        painter.end()
 
 
 class DesktopWindow(QMainWindow):
@@ -155,52 +212,67 @@ class DesktopWindow(QMainWindow):
     def home_page(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(48, 42, 48, 42)
+        layout.setContentsMargins(34, 28, 34, 28)
         layout.setSpacing(18)
 
-        layout.addWidget(self.eyebrow("YOUR STORIES BEGIN HERE"))
-        layout.addWidget(self.heading("まだ見ぬ物語へ。"))
-        intro = QLabel("世界を選び、人物と出会い、あなた自身の選択で物語を紡ぐ。")
-        intro.setObjectName("subheading")
-        layout.addWidget(intro)
-        layout.addSpacing(16)
+        top = QHBoxLayout()
+        top.addWidget(self.eyebrow("PAR STORYGEN  /  YOUR NEXT ADVENTURE"))
+        top.addStretch(1)
+        status = QLabel("●  オフラインでも物語を準備")
+        status.setObjectName("status")
+        top.addWidget(status)
+        layout.addLayout(top)
+
+        title = self.heading("物語の世界へ、出発。")
+        layout.addWidget(title)
+        subtitle = QLabel("世界をつくり、仲間と出会い、選択で運命を変えていこう。")
+        subtitle.setObjectName("subheading")
+        layout.addWidget(subtitle)
 
         hero = QFrame()
         hero.setObjectName("panel")
-        hero_layout = QVBoxLayout(hero)
-        hero_layout.setContentsMargins(30, 28, 30, 28)
-        hero_layout.setSpacing(14)
-        hero_layout.addWidget(self.pixel_banner())
-        hero_layout.addWidget(self.eyebrow("A NEW ADVENTURE AWAITS"))
-        hero_title = QLabel("物語を始めよう")
+        hero_box = QHBoxLayout(hero)
+        hero_box.setContentsMargins(12, 12, 12, 12)
+        hero_box.setSpacing(18)
+        scene = PixelWorldBanner()
+        hero_box.addWidget(scene, 3)
+        info = QVBoxLayout()
+        info.setContentsMargins(8, 12, 12, 12)
+        info.addWidget(self.eyebrow("NEW GAME"))
+        hero_title = QLabel("次の冒険を
+はじめよう")
         hero_title.setObjectName("heading")
-        hero_title.setStyleSheet("font-size: 25px;")
-        hero_layout.addWidget(hero_title)
-        description = QLabel(
-            "舞台も、出会う人々も、物語の長さも自由に。\n"
-            "AIが世界を描き、あなたの選択がその先を決めます。"
-        )
-        description.setObjectName("subheading")
-        description.setWordWrap(True)
-        hero_layout.addWidget(description)
-        start = QPushButton("新しい物語を準備する　›")
+        hero_title.setStyleSheet("font-size: 27px;")
+        info.addWidget(hero_title)
+        desc = QLabel("舞台も登場人物も自由自在。\nAIと一緒に、まだない物語をつくろう。")
+        desc.setObjectName("subheading")
+        desc.setWordWrap(True)
+        info.addWidget(desc)
+        info.addStretch(1)
+        start = QPushButton("冒険をつくる  ▶")
         start.setObjectName("primary")
-        start.setFixedWidth(230)
+        start.setMinimumHeight(48)
         start.clicked.connect(lambda: self.select_page(1))
-        hero_layout.addWidget(start, alignment=Qt.AlignmentFlag.AlignLeft)
-        layout.addWidget(hero)
+        info.addWidget(start)
+        hero_box.addLayout(info, 2)
+        layout.addWidget(hero, 1)
 
-        section = QLabel("クイックアクセス")
+        section_row = QHBoxLayout()
+        section = QLabel("ADVENTURE HUB")
         section.setObjectName("panelTitle")
-        layout.addWidget(section)
-        row = QHBoxLayout()
-        row.setSpacing(14)
-        row.addWidget(self.quick_card("物語ライブラリ", "保存した物語と冒険の記録", lambda: self.select_page(2)))
-        row.addWidget(self.quick_card("環境設定", "AI接続・表示・サウンド", lambda: self.select_page(3)))
-        layout.addLayout(row)
-        layout.addStretch(1)
+        section_row.addWidget(section)
+        section_row.addStretch(1)
+        hint = QLabel("旅の準備をしよう")
+        hint.setObjectName("muted")
+        section_row.addWidget(hint)
+        layout.addLayout(section_row)
 
-        footer = QLabel("デスクトップ版の基盤を構築中です。既存の物語データはそのまま保持されます。")
+        cards = QHBoxLayout()
+        cards.setSpacing(14)
+        cards.addWidget(self.quick_card("📖  冒険の記録", "セーブした物語を開く", lambda: self.select_page(2)))
+        cards.addWidget(self.quick_card("🎨  世界の設定", "AI・画面・サウンドを調整", lambda: self.select_page(3)))
+        layout.addLayout(cards)
+        footer = QLabel("あなたの選択が、この世界の物語になる。")
         footer.setObjectName("muted")
         layout.addWidget(footer)
         return page
