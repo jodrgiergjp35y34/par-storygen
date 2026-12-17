@@ -17,6 +17,7 @@ from textual.containers import Grid
 from textual.reactive import reactive
 from textual.widgets import Static
 
+from storygen.i18n import tr
 from storygen.util import open_in_system_viewer
 from storygen.widgets.throbber import Throbber
 
@@ -120,7 +121,7 @@ class ImagePanel(Grid):
         if overlay := self._try_overlay():
             overlay.display = True
         if status := self._try_status():
-            status.update("generating illustration...")
+            status.update(tr("generating illustration..."))
             status.display = True
         if term := self._try_term():
             term.display = False
@@ -133,7 +134,7 @@ class ImagePanel(Grid):
         if overlay := self._try_overlay():
             overlay.display = True
         if status := self._try_status():
-            status.update("image failed -- press i to retry")
+            status.update(tr("image failed -- press i to retry"))
             status.display = True
         if term := self._try_term():
             term.display = False
