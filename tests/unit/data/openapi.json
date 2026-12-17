@@ -1510,6 +1510,18 @@
             "title": "Narration Style",
             "type": "string"
           },
+          "player_character_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Player Character Id"
+          },
           "pacing": {
             "default": "moderate",
             "title": "Pacing",
