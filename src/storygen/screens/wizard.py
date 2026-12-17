@@ -260,6 +260,12 @@ class WizardScreen(Screen[None]):
         )
         self._char_area = TextArea(text=defaults.characters, id="wizard-char")
         self._cast_list = Static("", id="wizard-cast-list")
+        self._player_character_select = Select(
+            [],
+            prompt="Choose the player-controlled protagonist",
+            allow_blank=True,
+            id="wizard-player-character",
+        )
         self._confirm_summary = Static("", id="wizard-confirm-summary")
         self._progress = Static("", id="wizard-progress")
         self._next_button = Button("Next", id="btn-next")
@@ -289,6 +295,7 @@ class WizardScreen(Screen[None]):
             yield self._library_button
             yield self._save_to_catalog_checkbox
             yield self._cast_list
+            yield self._player_character_select
             yield self._confirm_summary
             yield self._next_button
         yield Footer()
@@ -553,6 +560,7 @@ class WizardScreen(Screen[None]):
             self._char_area,
             self._library_button,
             self._cast_list,
+            self._player_character_select,
             self._preset_button,
             self._save_preset_button,
             self._save_to_catalog_checkbox,
@@ -616,7 +624,11 @@ class WizardScreen(Screen[None]):
             self._char_area.focus()
             self._refresh_cast_list()
         elif self.current_step == WizardStep.CONFIRM:
-            self._hint.update("Review your choices, then begin the story.")
+            self._hint.update(
+                "Choose which character you control. The AI will not decide this"
+                " character's unchosen actions, dialogue, or private thoughts."
+            )
+            self._player_character_select.display = True
             self._render_confirm_summary()
             self._confirm_summary.display = True
             self._save_preset_button.display = True
@@ -904,6 +916,10 @@ class WizardScreen(Screen[None]):
                 seen_first.add(first)
             deduped.append(c)
         self._characters = imported + deduped
+        self._player_character_select.set_options(
+            [(character.name, character.id) for character in self._characters]
+        )
+        self._player_character_select.value = Select.BLANK
         self.current_step = WizardStep.CONFIRM
 
     async def _advance_step_confirm(self) -> None:
@@ -915,6 +931,10 @@ class WizardScreen(Screen[None]):
         if self._tone is None:
             self.notify("Tone not set — go back to the Tone step.", severity="warning")
             return
+        if self._player_character_select.value is Select.BLANK:
+            self.notify("Choose the character you will control.", severity="warning")
+            return
+        player_character_id = cast(str, self._player_character_select.value)
         self.notify("Building your story world…", timeout=5)
         self._progress.update("[dim]⏳ Preparing…[/dim]")
         # Build pending ref-image writes: char_id -> (ref_png, portrait_png_or_none)
@@ -927,6 +947,7 @@ class WizardScreen(Screen[None]):
             tone=self._tone,
             narration_style=self._style,
             characters=self._characters,
+            player_character_id=player_character_id,
             art_style=self._art_style,
             target_major_beats=self._target_major_beats,
             reader_level=self._reader_level,
