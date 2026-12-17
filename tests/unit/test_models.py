@@ -10,6 +10,8 @@ from pydantic import ValidationError
 
 from storygen.core.models import (
     Character,
+    CharacterMemory,
+    CharacterMemoryUpdate,
     CharacterOutfit,
     Choice,
     IllustrationPlan,
@@ -402,6 +404,23 @@ def test_relationship_rejects_self_relationship() -> None:
             context="",
             updated_at_node_id="n1",
         )
+
+
+def test_character_memories_default_empty_and_round_trip() -> None:
+    character = Character(id="npc-1", name="Mira", backstory="A guide.", personality="Cautious.", physical_description="A traveler.", introduced_at_node_id="n1")
+    assert character.memories == []
+    memory = CharacterMemory(text="The player returned the compass.", kind="favor", importance=3, updated_at_node_id="n2")
+    assert CharacterMemory.model_validate_json(memory.model_dump_json()) == memory
+
+
+def test_story_beat_has_memory_updates_default_empty() -> None:
+    beat = StoryBeat(narration="x", choices=[], is_major=True, is_ending=True)
+    assert beat.character_memory_updates == []
+
+
+def test_character_memory_update_model() -> None:
+    update = CharacterMemoryUpdate(character_id="npc-1", text="The player kept their promise.", kind="promise", importance=3)
+    assert update.character_id == "npc-1"
 
 
 def test_story_beat_has_relationship_updates_default_empty() -> None:
