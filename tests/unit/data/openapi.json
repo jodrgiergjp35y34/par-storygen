@@ -131,6 +131,13 @@
             "title": "Introduced At Node Id",
             "type": "string"
           },
+          "memories": {
+            "items": {
+              "$ref": "#/components/schemas/CharacterMemory"
+            },
+            "title": "Memories",
+            "type": "array"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -358,6 +365,39 @@
           "characters"
         ],
         "title": "CharacterLibraryResponse",
+        "type": "object"
+      },
+      "CharacterMemory": {
+        "description": "A durable memory retained by one character.",
+        "properties": {
+          "importance": {
+            "default": 2,
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Importance",
+            "type": "integer"
+          },
+          "kind": {
+            "default": "event",
+            "description": "conversation, promise, favor, betrayal, impression, or event",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "description": "A concise fact or personal recollection.",
+            "title": "Text",
+            "type": "string"
+          },
+          "updated_at_node_id": {
+            "title": "Updated At Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "updated_at_node_id"
+        ],
+        "title": "CharacterMemory",
         "type": "object"
       },
       "CharacterOutfit": {
@@ -1510,6 +1550,11 @@
             "title": "Narration Style",
             "type": "string"
           },
+          "pacing": {
+            "default": "moderate",
+            "title": "Pacing",
+            "type": "string"
+          },
           "player_character_id": {
             "anyOf": [
               {
@@ -1519,13 +1564,7 @@
                 "type": "null"
               }
             ],
-            "default": null,
             "title": "Player Character Id"
-          },
-          "pacing": {
-            "default": "moderate",
-            "title": "Pacing",
-            "type": "string"
           },
           "reader_level": {
             "default": "ages_11_15",
