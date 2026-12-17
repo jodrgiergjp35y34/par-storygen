@@ -300,9 +300,27 @@ def test_build_beat_prompt_includes_flexible_story_outline() -> None:
 
 def test_build_beat_prompt_includes_npc_memories() -> None:
     from storygen.core.models import Character, CharacterMemory
+
     root = _node("root", None, narration="Start.")
     save = _empty_save({"root": root})
-    save.characters = [Character(id="mira", name="Mira", backstory="A guide.", personality="Cautious.", physical_description="A traveler.", introduced_at_node_id="root", memories=[CharacterMemory(text="The player promised to return the compass.", kind="promise", importance=3, updated_at_node_id="n2")])]
+    save.characters = [
+        Character(
+            id="mira",
+            name="Mira",
+            backstory="A guide.",
+            personality="Cautious.",
+            physical_description="A traveler.",
+            introduced_at_node_id="root",
+            memories=[
+                CharacterMemory(
+                    text="The player promised to return the compass.",
+                    kind="promise",
+                    importance=3,
+                    updated_at_node_id="n2",
+                )
+            ],
+        )
+    ]
     prompt = _build_beat_prompt(save, "root", "speak to Mira")
     assert "NPC MEMORIES" in prompt
     assert "Mira" in prompt
