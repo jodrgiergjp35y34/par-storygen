@@ -585,7 +585,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
     def _apply_title(self) -> None:
         """Update the header title with the current count + sort mode."""
         count = len(self._entries)
-        prefix = "Character Catalog" if self._browse else "Character Library"
+        prefix = tr("Character Catalog") if self._browse else tr("Character Library")
         if count == 0:
             self.title = f"{prefix} — sorted by {self._sort_mode}"
         else:
