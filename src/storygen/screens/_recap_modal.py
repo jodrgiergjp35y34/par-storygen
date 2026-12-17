@@ -16,6 +16,7 @@ from textual.containers import Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Static
 
+from storygen.i18n import tr
 from storygen.storage import app_state
 
 if TYPE_CHECKING:
@@ -26,9 +27,9 @@ class RecapModal(Screen[None]):
     """Modal displaying a 'Previously on...' recap. Dismissed with Escape or Enter."""
 
     BINDINGS: ClassVar[list[Binding]] = [
-        Binding("escape", "close", "Close"),
-        Binding("enter", "close", "Close"),
-        Binding("t", "read_aloud", "Read aloud"),
+        Binding("escape", "close", tr("Close")),
+        Binding("enter", "close", tr("Close")),
+        Binding("t", "read_aloud", tr("Read aloud")),
     ]
 
     def __init__(
@@ -43,7 +44,7 @@ class RecapModal(Screen[None]):
         yield Header(show_clock=True)
         with Vertical(id="recap-modal-box"):
             yield Static(self._recap_text, id="recap-text", markup=False)
-            yield Button("Close", id="recap-close", variant="primary")
+            yield Button(tr("Close"), id="recap-close", variant="primary")
         yield Footer()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -66,7 +67,7 @@ class RecapModal(Screen[None]):
 
         cache = Path(self._tts_cache_path) if self._tts_cache_path else None
         if cache and not cache.exists():
-            self.notify("Generating speech…", timeout=15)  # pyright: ignore[reportUnknownMemberType]
+            self.notify(tr("Generating speech…"), timeout=15)  # pyright: ignore[reportUnknownMemberType]
         self.run_worker(  # pyright: ignore[reportUnknownMemberType]
             self._tts_player.speak(self._recap_text, cache_path=cache),
             exclusive=True,
