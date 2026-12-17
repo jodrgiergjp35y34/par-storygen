@@ -629,10 +629,10 @@ class WizardScreen(Screen[None]):
             self._reader_level_select.display = True
         elif self.current_step == WizardStep.CHARACTERS:
             self._hint.update(
-                "登場させたいキャラクター（名前、特徴、人数など）を入力してください。空欄ならAIが考えます。\\n"
+                "登場させたいキャラクター（名前、特徴、人数など）を入力してください。空欄ならAIが考えます。\n"
                 "[b]Ctrl+L[/]でキャラクターライブラリから、[b]Ctrl+I[/]で参考画像から追加できます。"
                 if ja else
-                "Describe characters you want (names, traits, count, etc.) or leave blank to let the LLM invent them.\\n"
+                "Describe characters you want (names, traits, count, etc.) or leave blank to let the LLM invent them.\n"
                 "Press [b]Ctrl+L[/] to import from your character library or [b]Ctrl+I[/] to import a reference image."
             )
             self._char_area.display = True
