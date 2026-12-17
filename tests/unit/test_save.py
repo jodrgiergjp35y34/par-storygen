@@ -578,3 +578,14 @@ def test_relationships_default_empty_on_legacy_save(
     path.write_text(json.dumps(data))
     restored = load_game(str(save.id))
     assert restored.relationships == []
+
+
+def test_player_character_id_round_trips_in_save(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    save = _make_save()
+    save.player_character_id = "alyx"
+    save_game(save)
+    restored = load_game(str(save.id))
+    assert restored.player_character_id == "alyx"
