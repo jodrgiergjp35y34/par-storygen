@@ -21,6 +21,7 @@ from textual.strip import Strip
 from textual.widgets import Footer, Header, Static, Tree
 from textual.widgets.tree import TreeNode
 
+from storygen.i18n import tr
 from storygen.core.models import NodeId, StoryNode
 from storygen.screens._confirm_modal import ConfirmModal
 from storygen.screens.replay import ReplayScreen
@@ -415,7 +416,7 @@ class GraphScreen(Screen[None]):
         """Prune the subtree rooted at the currently highlighted node."""
         cursor = self._tree.cursor_node
         if cursor is None or cursor.data is None:
-            self.notify("Select a node to prune.", severity="warning", timeout=3)
+            self.notify(tr("Select a node to prune."), severity="warning", timeout=3)
             return
         data = cursor.data
         if data.get("unexplored"):
@@ -429,7 +430,7 @@ class GraphScreen(Screen[None]):
         if not isinstance(node_id, str):
             return
         if node_id == self._save.root_node_id:
-            self.notify("Cannot prune the root node.", severity="warning", timeout=3)
+            self.notify(tr("Cannot prune the root node."), severity="warning", timeout=3)
             return
         from storygen.storage.tree import descendants as _desc
 
@@ -467,4 +468,4 @@ class GraphScreen(Screen[None]):
         self._tree.root.expand_all()
         self._tree.focus()
         self.call_after_refresh(self._focus_current_node)
-        self.notify("Branch pruned.", severity="information", timeout=3)
+        self.notify(tr("Branch pruned."), severity="information", timeout=3)
