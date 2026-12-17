@@ -383,6 +383,52 @@ async def test_wizard_flow_runs_blurb_agent(
 
 
 @pytest.mark.asyncio
+async def test_wizard_flow_generates_and_persists_flexible_outline(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from storygen.core.models import StoryOutline, Tone
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    monkeypatch.setattr("storygen.runtime.wizard_flow.app_state.art_enabled", lambda: False)
+    captured: dict[str, object] = {}
+
+    class OutlineAgent:
+        async def run(self, prompt: str) -> object:
+            captured["prompt"] = prompt
+            return _Result(
+                StoryOutline(
+                    summary="A courier discovers a hidden city.",
+                    major_events=["Find the old map", "Reach the buried gate"],
+                    possible_directions=["Seek help from the guild"],
+                    open_threads=["Who sent the map?"],
+                )
+            )
+
+    flow = WizardFlow(
+        text_config=_TEXT_CONFIG,
+        image_config=_IMAGE_CONFIG,
+        theme_agent=FakeThemeAgent(),
+        character_agent_factory=lambda theme: FakeCharacterAgent(),
+        blurb_agent_factory=_fake_blurb_factory,
+        outline_agent_factory=lambda theme, characters, tone, target: OutlineAgent(),
+        image_provider=FakeImageProvider(),
+    )
+    theme = await flow.propose_theme("")
+    characters = await flow.generate_characters(theme)
+    save = await flow.build_initial_save(
+        theme=theme,
+        tone=Tone(preset="serious", custom_descriptor=None),
+        narration_style="third_person",
+        characters=characters,
+    )
+
+    assert "THEME: Proposed" in str(captured["prompt"])
+    assert "TARGET MAJOR BEATS (approximate only)" in str(captured["prompt"])
+    assert save.story_outline is not None
+    assert save.story_outline.major_events == ["Find the old map", "Reach the buried gate"]
+
+
+@pytest.mark.asyncio
 async def test_wizard_flow_accumulates_token_usage_into_save(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
