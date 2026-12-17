@@ -47,8 +47,9 @@ def build_beat_prompt(save: GameSave, from_node_id: str, choice_text: str) -> st
             # backstory, so only fold it into the one-liner when there is no
             # full backstory line following — otherwise the same sentence
             # would be sent twice per character per beat.
+            role = " [PLAYER-CONTROLLED PROTAGONIST]" if c.id == save.player_character_id else ""
             line = (
-                f"- [{c.id}] {c.name}: {_one_sentence(c.personality)}"
+                f"- [{c.id}] {c.name}{role}: {_one_sentence(c.personality)}"
                 + (
                     f" {_one_sentence(c.backstory_summary)}"
                     if c.backstory_summary and not c.backstory
@@ -74,6 +75,8 @@ def build_beat_prompt(save: GameSave, from_node_id: str, choice_text: str) -> st
 
     memory_lines: list[str] = []
     for character in save.characters:
+        if character.id == save.player_character_id:
+            continue
         if character.memories:
             memory_lines.append(f"- [{character.id}] {character.name}:")
             for memory in character.memories:
