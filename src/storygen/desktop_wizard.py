@@ -40,6 +40,29 @@ class DesktopWizardPage(QWidget):
         intro.setObjectName("subheading")
         layout.addWidget(intro)
 
+        quick_panel = QFrame()
+        quick_panel.setObjectName("panel")
+        quick_layout = QVBoxLayout(quick_panel)
+        quick_layout.setContentsMargins(18, 14, 18, 14)
+        quick_title = QLabel("⚡ クイックスタート")
+        quick_title.setObjectName("panelTitle")
+        quick_layout.addWidget(quick_title)
+        quick_text = QLabel("細かい設定は後回し。AIが世界・仲間・主人公をまとめて用意します。")
+        quick_text.setWordWrap(True)
+        quick_text.setObjectName("subheading")
+        quick_layout.addWidget(quick_text)
+        quick_actions = QHBoxLayout()
+        self.quick_prompt = QLineEdit()
+        self.quick_prompt.setPlaceholderText("どんな物語にする？（空欄なら完全おまかせ）")
+        quick_actions.addWidget(self.quick_prompt, 1)
+        self.quick_button = QPushButton("すぐ冒険を始める ▶")
+        self.quick_button.setObjectName("primary")
+        self.quick_button.setMinimumHeight(44)
+        self.quick_button.clicked.connect(self.quick_start)
+        quick_actions.addWidget(self.quick_button)
+        quick_layout.addLayout(quick_actions)
+        layout.addWidget(quick_panel)
+
         form = QFormLayout()
         self.theme_prompt = QTextEdit()
         self.theme_prompt.setPlaceholderText("舞台・時代・世界観・物語のきっかけ。空欄ならおまかせ。")
@@ -161,6 +184,52 @@ class DesktopWizardPage(QWidget):
             QMessageBox.critical(self, "処理エラー", dialog.error_message)
             return None
         return dialog.result_value
+
+    def quick_start(self) -> None:
+        prompt = self.quick_prompt.text().strip()
+        self.quick_button.setEnabled(False)
+        try:
+            save = self._run_task(
+                "クイックスタート",
+                "世界・登場人物・主人公をまとめて準備しています。",
+                lambda report, cancel: self._quick_task(prompt, report),
+            )
+        finally:
+            self.quick_button.setEnabled(True)
+        if save is not None:
+            QMessageBox.information(
+                self, "冒険の準備ができました",
+                f"「{save.theme.title}」をセーブしました。"
+                "\nゲーム本編への直接移動は、まだ次の接続作業が必要です。",
+            )
+
+    def _quick_task(self, prompt: str, report):
+        flow = self._ensure_flow()
+        report("世界・テーマを考えています…", None, None)
+        theme = asyncio.run(flow.propose_theme(prompt))
+        report("登場人物と主人公を考えています…", None, None)
+        characters = asyncio.run(flow.generate_characters(
+            theme,
+            user_prompt="Create a clear player protagonist and a small supporting cast. "
+            "The protagonist should be easy for the player to inhabit.",
+        ))
+        if not characters:
+            raise RuntimeError("AIが登場人物を生成できませんでした。")
+        report("冒険の初期データを保存しています…", None, None)
+        return asyncio.run(flow.build_initial_save(
+            theme=theme,
+            tone=Tone(preset="serious"),
+            narration_style="third_person",
+            characters=characters,
+            player_character_id=characters[0].id,
+            art_style=app_state.DEFAULT_ART_STYLE,
+            target_major_beats=app_state.DEFAULT_TARGET_MAJOR_BEATS,
+            reader_level=app_state.DEFAULT_READER_LEVEL,
+            pacing=app_state.DEFAULT_PACING,
+            theme_prompt=prompt,
+            character_prompt="Quick start: AI-generated protagonist and supporting cast.",
+            on_progress=lambda stage: report(stage, None, None),
+        ))
 
     def generate_theme(self) -> None:
         prompt = self.theme_prompt.toPlainText()
