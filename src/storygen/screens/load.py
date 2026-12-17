@@ -13,6 +13,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Static
 
+from storygen.i18n import tr
 from storygen.images.base import ReferencePortrait
 from storygen.images.constants import SCENE_QUALITY, SCENE_SIZE
 from storygen.images.pricing import image_cost
@@ -95,9 +96,9 @@ class StorySetupDetailsModal(Screen[None]):
                     self._copy_values[copy_id] = value
                     with Horizontal(classes="setup-details-section-row"):
                         yield Static(label, classes="setup-details-section", markup=False)
-                        yield Button("Copy", id=copy_id, classes="setup-details-copy")
+                        yield Button(tr("Copy"), id=copy_id, classes="setup-details-copy")
                     yield Static(value or "(blank)", markup=False)
-            yield Button("Close", id="setup-details-close", variant="primary")
+            yield Button(tr("Close"), id="setup-details-close", variant="primary")
 
     def _detail_rows(self) -> list[tuple[str, str]]:
         save = self._save
@@ -134,7 +135,7 @@ class StorySetupDetailsModal(Screen[None]):
             text = self._copy_values.get(button_id, "")
             self.app.copy_to_clipboard(text)  # pyright: ignore[reportUnknownMemberType]
             copy_text_to_system_clipboard(text)
-            self.notify("Copied section to clipboard.", timeout=2)
+            self.notify(tr("Copied section to clipboard."), timeout=2)
 
     def action_close(self) -> None:
         self.dismiss(None)
@@ -337,7 +338,7 @@ class LoadGameScreen(Screen[None]):
             save = load_game(game_id)
         except Exception:
             _logger.debug("Could not load game for details", exc_info=True)
-            self.notify("Save no longer exists.", severity="error", timeout=5)
+            self.notify(tr("Save no longer exists."), severity="error", timeout=5)
             self._refresh()
             return
         self.app.push_screen(StorySetupDetailsModal(save))  # pyright: ignore[reportUnknownMemberType]
@@ -371,7 +372,7 @@ class LoadGameScreen(Screen[None]):
             save = load_game(game_id)
         except Exception:
             _logger.debug("Could not load game", exc_info=True)
-            self.notify("Could not load game.", severity="error", timeout=5)
+            self.notify(tr("Could not load game."), severity="error", timeout=5)
             return
         self._loading = True
         # Disable every row's buttons so a second click can't spawn a
@@ -383,7 +384,7 @@ class LoadGameScreen(Screen[None]):
             if btn.id == loading_button_id:
                 btn.label = "Loading…"
             btn.disabled = True
-        self.notify("Loading…", timeout=5)
+        self.notify(tr("Loading…"), timeout=5)
         self._run_on_save_selected(save)
 
     @staticmethod
@@ -434,7 +435,7 @@ class LoadGameScreen(Screen[None]):
             return
         if game_id in self._cover_busy:
             if force:
-                self.notify("Already generating cover art for this save.", timeout=5)
+                self.notify(tr("Already generating cover art for this save."), timeout=5)
             return
         self._cover_busy.add(game_id)
         if force:
@@ -528,7 +529,7 @@ class LoadGameScreen(Screen[None]):
             save = load_game(game_id)
         except Exception:
             _logger.debug("Could not load game for delete", exc_info=True)
-            self.notify("Save no longer exists.", severity="error", timeout=5)
+            self.notify(tr("Save no longer exists."), severity="error", timeout=5)
             self._refresh()
             return
         label = self._label_for(save)
@@ -540,9 +541,9 @@ class LoadGameScreen(Screen[None]):
                 delete_game(game_id)
             except Exception:
                 _logger.debug("Delete failed", exc_info=True)
-                self.notify("Delete failed.", severity="error", timeout=5)
+                self.notify(tr("Delete failed."), severity="error", timeout=5)
                 return
-            self.notify("Save deleted.", timeout=5)
+            self.notify(tr("Save deleted."), timeout=5)
             self._refresh()
 
         self.app.push_screen(  # pyright: ignore[reportUnknownMemberType]
@@ -565,7 +566,7 @@ class LoadGameScreen(Screen[None]):
                 await callback(save)
             except Exception:
                 _logger.debug("Failed to start game", exc_info=True)
-                self.notify("Failed to start game.", severity="error", timeout=5)
+                self.notify(tr("Failed to start game."), severity="error", timeout=5)
                 self._loading = False
                 for btn in self._scroll.query(Button):
                     btn.disabled = False
