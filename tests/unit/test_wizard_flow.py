@@ -828,6 +828,7 @@ async def test_adapt_library_character_rewrites_only_backstory(
         def __init__(self, output: AdaptedBackstory) -> None:
             self.output = output
 
+        @property
         def usage(self) -> _AdaptUsage:
             return _AdaptUsage()
 
