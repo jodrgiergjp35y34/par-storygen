@@ -330,7 +330,12 @@ def test_build_beat_prompt_includes_npc_memories() -> None:
 
 def test_build_beat_prompt_keeps_npc_memories_and_relationships_distinct() -> None:
     """The model sees personal knowledge separately from the current social graph."""
-    from storygen.core.models import Character, CharacterMemory, Relationship, RelationshipType
+    from storygen.core.models import (
+        Character,
+        CharacterMemory,
+        Relationship,
+        RelationshipType,
+    )
 
     root = _node("root", None, narration="Start.")
     save = _empty_save({"root": root})
