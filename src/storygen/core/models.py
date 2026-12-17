@@ -231,6 +231,15 @@ class IllustrationPlan(BaseModel):
     reasoning: str
 
 
+class StoryOutline(BaseModel):
+    """Persistent high-level plan for a branching story."""
+
+    summary: str = Field(description="The overall story arc in a few concise paragraphs.")
+    major_events: list[str] = Field(default_factory=list, description="Planned milestones, not mandatory beats.")
+    possible_directions: list[str] = Field(default_factory=list, description="Plausible branches that may emerge from player choices.")
+    open_threads: list[str] = Field(default_factory=list, description="Questions or relationships that may develop naturally.")
+
+
 class Summary(BaseModel):
     """Output of `summary_agent`."""
 
@@ -299,6 +308,7 @@ __all__ = [
     "RelationshipType",
     "StoredChoice",
     "StoryBeat",
+    "StoryOutline",
     "StoryNode",
     "Summary",
     "TextProviderConfig",
