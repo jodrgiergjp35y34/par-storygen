@@ -374,30 +374,30 @@ class PortraitsScreen(Screen[None]):
             meta.mount(Static(char.name, classes="portrait-name"))
             first_line_personality = char.personality.split(".", 1)[0]
             meta.mount(Static(first_line_personality))
-            regen_button = Button("Regenerate", id=f"regen-{encode_id_part(char.id)}")
+            regen_button = Button(tr("Regenerate"), id=f"regen-{encode_id_part(char.id)}")
             regen_button.disabled = art_disabled or bool(self._regen_busy)
             meta.mount(regen_button)
-            edit_regen_button = Button("Edit regen", id=f"edit-regen-{encode_id_part(char.id)}")
+            edit_regen_button = Button(tr("Edit regen"), id=f"edit-regen-{encode_id_part(char.id)}")
             edit_regen_button.disabled = art_disabled or char.portrait_path is None
             meta.mount(edit_regen_button)
-            export_button = Button("Export", id=f"export-{encode_id_part(char.id)}")
+            export_button = Button(tr("Export"), id=f"export-{encode_id_part(char.id)}")
             # Export is a file copy — keep it enabled even when art is off.
             # It can only run when there's something to copy.
             export_button.disabled = char.portrait_path is None
             meta.mount(export_button)
             # Edit bio (name / personality / physical / backstory) — always
             # enabled; text-only, no image generation.
-            meta.mount(Button("Edit", id=f"edit-bio-{encode_id_part(char.id)}"))
+            meta.mount(Button(tr("Edit"), id=f"edit-bio-{encode_id_part(char.id)}"))
             # Reference image button — label changes if ref already set.
-            ref_label = "Change Ref" if char.reference_image_path else "Ref Image"
+            ref_label = tr("Change Ref") if char.reference_image_path else tr("Ref Image")
             meta.mount(Button(ref_label, id=f"ref-image-{encode_id_part(char.id)}"))
             if char.reference_image_path is not None:
-                meta.mount(Button("Rm Ref", id=f"rm-ref-{encode_id_part(char.id)}"))
+                meta.mount(Button(tr("Rm Ref"), id=f"rm-ref-{encode_id_part(char.id)}"))
             self._render_outfits_row(row, char, art_disabled=art_disabled)
         if art_disabled:
             self._scroll.mount(
                 Static(
-                    "(Art generation disabled in Settings)",
+                    tr("(Art generation disabled in Settings)"),
                     classes="portrait-art-disabled",
                 )
             )
