@@ -72,6 +72,15 @@ def build_beat_prompt(save: GameSave, from_node_id: str, choice_text: str) -> st
             outline_lines.append("Open threads (develop only when natural):\n" + "\n".join(f"- {item}" for item in outline.open_threads))
         sections.append("FLEXIBLE STORY OUTLINE:\n" + "\n".join(outline_lines) + "\nThis outline is guidance, not a script. Player choices and established events take priority.")
 
+    memory_lines: list[str] = []
+    for character in save.characters:
+        if character.memories:
+            memory_lines.append(f"- [{character.id}] {character.name}:")
+            for memory in character.memories:
+                memory_lines.append(f"  - ({memory.kind}, importance {memory.importance}/3) {memory.text}")
+    if memory_lines:
+        sections.append("NPC MEMORIES (personal recollections; impressions may be subjective):\n" + "\n".join(memory_lines) + "\nDo not assume a character knows events they did not witness or learn about.")
+
     if save.relationships:
         char_names = {c.id: c.name for c in save.characters}
         name_to_id = {c.name: c.id for c in save.characters}
