@@ -17,6 +17,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static, TextArea
 
+from storygen.i18n import tr
 from storygen.storage.library import LibraryCharacter
 
 
@@ -108,18 +109,18 @@ class LibraryEditModal(ModalScreen[LibraryEditResult | None]):
     def compose(self) -> ComposeResult:
         with Vertical(id="lib-edit-box"):
             yield Static(f"Edit {self._char.name}", id="lib-edit-title")
-            yield Static("Name", classes="lib-edit-label")
+            yield Static(tr("Name"), classes="lib-edit-label")
             yield self._name_input
-            yield Static("Personality", classes="lib-edit-label")
+            yield Static(tr("Personality"), classes="lib-edit-label")
             yield self._personality_area
-            yield Static("Physical description", classes="lib-edit-label")
+            yield Static(tr("Physical description"), classes="lib-edit-label")
             yield self._physical_area
-            yield Static("Backstory", classes="lib-edit-label")
+            yield Static(tr("Backstory"), classes="lib-edit-label")
             yield self._backstory_area
             yield self._warning
             with Horizontal(id="lib-edit-buttons"):
-                yield Button("Cancel", id="lib-edit-cancel")
-                yield Button("Save", id="lib-edit-save", variant="primary")
+                yield Button(tr("Cancel"), id="lib-edit-cancel")
+                yield Button(tr("Save"), id="lib-edit-save", variant="primary")
 
     @on(TextArea.Changed, "#lib-edit-physical")
     def _on_physical_changed(self, _event: TextArea.Changed) -> None:
@@ -138,7 +139,7 @@ class LibraryEditModal(ModalScreen[LibraryEditResult | None]):
     def _attempt_save(self) -> None:
         name = self._name_input.value.strip()
         if not name:
-            self.notify("Name cannot be empty.", severity="error")
+            self.notify(tr("Name cannot be empty."), severity="error")
             return
         result = LibraryEditResult(
             name=name,
