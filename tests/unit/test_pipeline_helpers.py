@@ -523,3 +523,32 @@ def test_beat_system_prompt_allows_grounded_npc_to_npc_developments() -> None:
     assert "Do not simulate unseen off-screen events" in prompt
     assert "Keep the relationship update and relevant NPC memories consistent" in prompt
     assert "preserve who was present and who was informed" in prompt
+
+
+def test_build_beat_prompt_marks_player_character_and_hides_player_memories() -> None:
+    from storygen.core.models import Character, CharacterMemory
+
+    root = _node("root", None, narration="Start.")
+    save = _empty_save({"root": root})
+    save.characters = [
+        Character(
+            id="hero",
+            name="Hero",
+            backstory="The protagonist.",
+            personality="Determined.",
+            physical_description="A traveler.",
+            introduced_at_node_id="root",
+            memories=[
+                CharacterMemory(
+                    text="This should never be presented as an NPC memory.",
+                    kind="event",
+                    importance=3,
+                    updated_at_node_id="n2",
+                )
+            ],
+        )
+    ]
+    save.player_character_id = "hero"
+    prompt = _build_beat_prompt(save, "root", "continue")
+    assert "[hero] Hero [PLAYER-CONTROLLED PROTAGONIST]" in prompt
+    assert "This should never be presented as an NPC memory." not in prompt
