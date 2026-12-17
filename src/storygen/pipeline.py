@@ -43,7 +43,6 @@ from storygen.images.constants import (
 from storygen.images.pricing import image_cost
 from storygen.pipeline_prefetch import AdvanceDiscarded, PrefetchCoordinator
 from storygen.pipeline_prompts import build_beat_prompt as _build_beat_prompt
-from storygen.pipeline_prompts import hard_ending_due
 from storygen.storage import app_state, paths
 from storygen.storage.llm_cache import dump_llm_exchange
 from storygen.storage.save import GameSave, save_game
@@ -316,12 +315,6 @@ class BeatPipeline:
             live_choice.child_node_id is not None and live_choice.child_node_id in save.nodes
         ):
             raise AdvanceDiscarded(f"choice {choice_id!r} changed during generation")
-        # Hard ending cap (issue #23): local models ignore the escalating
-        # ending pressure and can run for dozens of beats past target. Past
-        # the cap the beat prompt already demanded a final beat; if the model
-        # still refuses, commit its output as the ending regardless.
-        if not beat.is_ending and hard_ending_due(save, from_node_id):
-            beat = beat.model_copy(update={"is_ending": True, "choices": []})
         # Lift each LLM-side Choice (id + text) to a StoredChoice with no
         # child link. The link is the pipeline's bookkeeping; only we set it.
         stored_choices = [StoredChoice(id=c.id, text=c.text) for c in beat.choices]
