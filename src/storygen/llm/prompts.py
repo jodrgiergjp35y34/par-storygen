@@ -194,7 +194,7 @@ def beat_system_prompt(
         " student, family, stranger), strength (1-5), and a brief context"
         " grounded in the event that changed the relationship. Keep the"
         " relationship update and relevant NPC memories consistent with each"
-        " other. If no relationship changed, return an empty list.\\n\\n"
+        " other. If no relationship changed, return an empty list.\n\n"
         " - character_memory_updates: optional durable memories for individual NPCs."
         " Each entry has character_id (exact ID from CAST), text (one concise recollection),"
         " kind (conversation, promise, favor, betrayal, impression, or event), and importance"
