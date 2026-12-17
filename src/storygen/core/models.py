@@ -231,7 +231,9 @@ class StoryBeat(BaseModel):
     is_ending: bool
     new_characters: list[Character] = Field(default_factory=list[Character])
     relationship_updates: list[Relationship] = Field(default_factory=list[Relationship])
-    character_memory_updates: list[CharacterMemoryUpdate] = Field(default_factory=list[CharacterMemoryUpdate])
+    character_memory_updates: list[CharacterMemoryUpdate] = Field(
+        default_factory=list[CharacterMemoryUpdate]
+    )
 
     @model_validator(mode="after")
     def _validate_ending_choices(self) -> StoryBeat:
