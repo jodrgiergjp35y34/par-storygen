@@ -919,7 +919,7 @@ class WizardScreen(Screen[None]):
         self._player_character_select.set_options(
             [(character.name, character.id) for character in self._characters]
         )
-        self._player_character_select.value = Select.BLANK
+        self._player_character_select.value = Select.NULL
         self.current_step = WizardStep.CONFIRM
 
     async def _advance_step_confirm(self) -> None:
@@ -931,7 +931,7 @@ class WizardScreen(Screen[None]):
         if self._tone is None:
             self.notify("Tone not set — go back to the Tone step.", severity="warning")
             return
-        if self._player_character_select.value is Select.BLANK:
+        if self._player_character_select.value is Select.NULL:
             self.notify("Choose the character you will control.", severity="warning")
             return
         player_character_id = cast(str, self._player_character_select.value)
