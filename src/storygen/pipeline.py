@@ -348,7 +348,7 @@ class BeatPipeline:
         # child link. The link is the pipeline's bookkeeping; only we set it.
         stored_choices = [StoredChoice(id=c.id, text=c.text) for c in beat.choices]
 
-        self._merge_new_characters(save, beat, new_node_id)
+        added_characters = self._merge_new_characters(save, beat, new_node_id)
 
         new_node = StoryNode(
             id=new_node_id,
@@ -386,10 +386,8 @@ class BeatPipeline:
             # Notify the UI about new characters so it can surface a "X joined
             # the cast" toast. Their portraits will land asynchronously via
             # _run_stage_2_and_3 below.
-            if beat.new_characters:
-                new_char_ids = {c.id for c in beat.new_characters}
-                added = [c for c in save.characters if c.id in new_char_ids]
-                await cb.on_new_characters(added)
+            if added_characters:
+                await cb.on_new_characters(added_characters)
 
         # --- Stage 2 + 3 (illustration) and the summary run concurrently ---
         # They're independent: the summary needs the beat narration + ancestor
@@ -399,7 +397,7 @@ class BeatPipeline:
         # the event loop regardless of completion order.
         results: tuple[BaseException | None, BaseException | None] = await asyncio.gather(
             self._run_stage_2_and_3(
-                save, new_node, beat.new_characters, skip_image=skip_image, callbacks=cb
+                save, new_node, added_characters, skip_image=skip_image, callbacks=cb
             ),
             self._maybe_generate_summary(save, beat, new_node_id),
             return_exceptions=True,
@@ -416,29 +414,36 @@ class BeatPipeline:
 
         return committed
 
-    def _merge_new_characters(self, save: GameSave, beat: StoryBeat, new_node_id: str) -> None:
-        """Introduce new characters from the beat and merge relationship updates.
+    def _merge_new_characters(
+        self, save: GameSave, beat: StoryBeat, new_node_id: str
+    ) -> list[Character]:
+        """Add genuinely new cast members without altering established profiles.
 
-        New characters are appended with a ``"pending"`` placeholder for
-        ``introduced_at_node_id`` (set before the LLM call so the raw-exchange
-        sink can reference the id), then patched to the real ``new_node_id``.
-        Relationship deltas from the beat are merged in via
-        :func:`_merge_relationships`.
+        IDs already present in the save (including the player character) and
+        duplicate IDs within this beat are ignored. Only accepted characters
+        are returned for portrait generation and UI notifications.
         """
-        new_char_ids = [c.id for c in beat.new_characters]
+        known_ids = {character.id for character in save.characters}
+        added: list[Character] = []
         for new_char in beat.new_characters:
-            new_char_with_id = new_char.model_copy(update={"introduced_at_node_id": "pending"})
-            save.characters.append(new_char_with_id)
-
-        for idx, c in enumerate(save.characters):
-            if c.id in new_char_ids and c.introduced_at_node_id == "pending":
-                save.characters[idx] = c.model_copy(update={"introduced_at_node_id": new_node_id})
+            if new_char.id in known_ids:
+                logger.warning(
+                    "Ignoring duplicate character id %r returned by beat agent",
+                    new_char.id,
+                )
+                continue
+            known_ids.add(new_char.id)
+            accepted = new_char.model_copy(update={"introduced_at_node_id": new_node_id})
+            save.characters.append(accepted)
+            added.append(accepted)
 
         if beat.relationship_updates:
             _merge_relationships(save, beat.relationship_updates, new_node_id)
 
         if beat.character_memory_updates:
             _merge_character_memories(save, beat.character_memory_updates, new_node_id)
+
+        return added
 
     async def _maybe_generate_summary(
         self, save: GameSave, beat: StoryBeat, new_node_id: str
