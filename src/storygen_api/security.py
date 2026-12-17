@@ -6,7 +6,7 @@ Exports:
   mutate state or incur LLM/image cost depend on it.
 - ``validate_provider_base_url``: rejects URLs that point at private /
   link-local / loopback address ranges (unless loopback is explicitly
-  allowed, e.g. for Ollama) and constrains user-influenced outbound URLs
+  allowed, e.g. for local Ollama or ComfyUI) and constrains user-influenced outbound URLs
   to a curated allowlist of sanctioned provider hosts.
 
 The module is intentionally side-effect free and depends only on the
@@ -184,7 +184,7 @@ RequireToken = Annotated[None, Depends(verify_token)]
 
 # Curated allowlist of sanctioned provider host patterns. ``base_url`` values
 # submitted via PUT /api/settings must resolve to one of these hosts (or be a
-# loopback URL when ``allow_loopback`` is True — used for local Ollama).
+# loopback URL when ``allow_loopback`` is True — used for local Ollama and ComfyUI).
 # The list is deliberately small and case-insensitive.
 _SANCTIONED_HOSTS: frozenset[str] = frozenset(
     {
@@ -284,13 +284,13 @@ def validate_provider_base_url(
 # Curated mapping of provider id -> URL-validator closure, used by the
 # settings PUT handler. Built from the registry so each entry's
 # ``allow_loopback`` policy lives in exactly one place — the provider
-# registry (``allows_loopback_base_url``, True only for Ollama). The SSRF
+# registry (``allows_loopback_base_url``, True for local providers such as Ollama and ComfyUI). The SSRF
 # host allowlist (``_SANCTIONED_HOSTS`` above) STAYS here in security.py;
 # only the per-provider loopback boolean is registry-driven.
 #
 # Text and image providers share the validator map keyed by id. That's safe
 # because the loopback policy is the same for a given id across both kinds
-# (``test_ollama_loopback_policy_consistent`` pins this): ``openai`` text and
+# (``test_local_provider_loopback_policy_consistent`` pins this): ``openai`` text and
 # image both disallow loopback; ``ollama`` text and image both allow it. The
 # image-side dict entries for shared ids therefore overwrite the text-side
 # entries with the same value — no behaviour change.
