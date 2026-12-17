@@ -589,3 +589,21 @@ def test_player_character_id_round_trips_in_save(
     save_game(save)
     restored = load_game(str(save.id))
     assert restored.player_character_id == "alyx"
+
+
+def test_load_migrates_legacy_save_without_player_character_id(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    save = _make_save()
+    save_game(save)
+    save_path = paths.game_save_file(str(save.id))
+    raw = json.loads(save_path.read_text(encoding="utf-8"))
+    raw["version"] = 4
+    raw.pop("player_character_id", None)
+    save_path.write_text(json.dumps(raw), encoding="utf-8")
+
+    restored = load_game(str(save.id))
+
+    assert restored.player_character_id is None
+    assert restored.version == 5
