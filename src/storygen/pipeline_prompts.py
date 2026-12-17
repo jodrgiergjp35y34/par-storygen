@@ -77,9 +77,15 @@ def build_beat_prompt(save: GameSave, from_node_id: str, choice_text: str) -> st
         if character.memories:
             memory_lines.append(f"- [{character.id}] {character.name}:")
             for memory in character.memories:
-                memory_lines.append(f"  - ({memory.kind}, importance {memory.importance}/3) {memory.text}")
+                memory_lines.append(
+                    f"  - ({memory.kind}, importance {memory.importance}/3) {memory.text}"
+                )
     if memory_lines:
-        sections.append("NPC MEMORIES (personal recollections; impressions may be subjective):\n" + "\n".join(memory_lines) + "\nDo not assume a character knows events they did not witness or learn about.")
+        sections.append(
+            "NPC MEMORIES (personal recollections; impressions may be subjective):\n"
+            + "\n".join(memory_lines)
+            + "\nDo not assume a character knows events they did not witness or learn about."
+        )
 
     if save.relationships:
         char_names = {c.id: c.name for c in save.characters}
