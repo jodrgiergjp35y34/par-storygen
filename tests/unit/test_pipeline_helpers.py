@@ -328,6 +328,55 @@ def test_build_beat_prompt_includes_npc_memories() -> None:
     assert "did not witness" in prompt
 
 
+def test_build_beat_prompt_keeps_npc_memories_and_relationships_distinct() -> None:
+    """The model sees personal knowledge separately from the current social graph."""
+    from storygen.core.models import Character, CharacterMemory, Relationship, RelationshipType
+
+    root = _node("root", None, narration="Start.")
+    save = _empty_save({"root": root})
+    save.characters = [
+        Character(
+            id="aria",
+            name="Aria",
+            backstory="A scout.",
+            personality="Brave.",
+            physical_description="A traveler.",
+            introduced_at_node_id="root",
+            memories=[
+                CharacterMemory(
+                    text="Bram pulled her out of the collapsed passage.",
+                    kind="favor",
+                    importance=3,
+                    updated_at_node_id="n2",
+                )
+            ],
+        ),
+        Character(
+            id="bram",
+            name="Bram",
+            backstory="A smith.",
+            personality="Quiet.",
+            physical_description="A smith.",
+            introduced_at_node_id="root",
+        ),
+    ]
+    save.relationships = [
+        Relationship(
+            char_a_id="aria",
+            char_b_id="bram",
+            type=RelationshipType.ALLY,
+            strength=3,
+            context="They survived the collapsed passage together.",
+            updated_at_node_id="n2",
+        )
+    ]
+    prompt = _build_beat_prompt(save, "root", "continue")
+    assert "NPC MEMORIES" in prompt
+    assert "RELATIONSHIPS" in prompt
+    assert "Bram pulled her out" in prompt
+    assert "survived the collapsed passage together" in prompt
+
+
 def test_build_beat_prompt_includes_relationships_section() -> None:
     """When save has relationships, _build_beat_prompt includes a RELATIONSHIPS section."""
     from storygen.core.models import Character, Relationship, RelationshipType
