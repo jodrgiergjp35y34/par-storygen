@@ -57,7 +57,7 @@ class TextProviderConfig(BaseModel):
 class ImageProviderConfig(BaseModel):
     """Configures which image provider renders scenes and portraits."""
 
-    provider: Literal["openai", "gemini", "zai", "ollama"] = "openai"
+    provider: Literal["openai", "gemini", "zai", "ollama", "comfyui"] = "openai"
     model: str = DEFAULT_OPENAI_IMAGE_MODEL
     base_url: str | None = None
     api_key: str | None = Field(default=None, exclude=True)
