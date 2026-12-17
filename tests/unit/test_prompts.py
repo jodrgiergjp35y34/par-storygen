@@ -104,6 +104,19 @@ def test_beat_prompt_continuity_rules_present() -> None:
     assert "never contradict them" in out
 
 
+def test_beat_prompt_protects_player_agency() -> None:
+    """The model must not decide unchosen protagonist actions or inner life."""
+    theme = Theme(title="t", setting="s", premise="p", keywords=[])
+    tone = Tone(preset="serious", custom_descriptor=None)
+    out = beat_system_prompt(theme=theme, tone=tone, narration_style="third_person")
+    lower = out.lower()
+    assert "player agency is sacred" in lower
+    assert "never invent an unchosen protagonist action" in lower
+    assert "private thought" in lower
+    assert "line of dialogue" in lower
+    assert "leave the protagonist's unselected response open" in lower
+
+
 def test_beat_prompt_new_character_restraint() -> None:
     theme = Theme(title="t", setting="s", premise="p", keywords=[])
     tone = Tone(preset="serious", custom_descriptor=None)
