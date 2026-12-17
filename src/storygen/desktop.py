@@ -95,7 +95,7 @@ class DesktopWindow(QMainWindow):
         version.setObjectName("muted")
         side.addWidget(version)
 
-        layout.addWidget(side)
+        layout.addWidget(sidebar)
         layout.addWidget(self.pages, 1)
 
         self.pages.addWidget(self.home_page())
