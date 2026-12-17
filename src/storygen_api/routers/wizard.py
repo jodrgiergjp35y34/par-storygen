@@ -97,10 +97,10 @@ async def wizard_confirm(
     config: AppConfig = Depends(get_app_config),
 ) -> WizardConfirmResponse:
     """Build the initial save and generate portraits."""
-    flow = _build_flow(config)
     theme = Theme.model_validate(body.theme)
     tone = Tone.model_validate(body.tone)
     characters = _character_list_adapter.validate_python(body.characters)
+    text_model = build_text_model(config.text_config)
 
     # The flow needs an image provider for portrait generation
     flow = WizardFlow(
@@ -108,23 +108,23 @@ async def wizard_confirm(
         image_config=config.image_config,
         character_image_config=config.character_image_config,
         theme_agent=agent_mod.build_theme_agent(
-            build_text_model(config.text_config),
+            text_model,
             native_output=config.text_config.provider == "ollama",
         ),  # pyright: ignore[reportArgumentType]
         character_agent_factory=lambda theme: agent_mod.build_character_agent(  # pyright: ignore[reportArgumentType]
-            build_text_model(config.text_config),
+            text_model,
             theme=theme,
             native_output=config.text_config.provider == "ollama",
         ),
         blurb_agent_factory=lambda t, c, n: agent_mod.build_blurb_agent(  # pyright: ignore[reportArgumentType]
-            build_text_model(config.text_config), theme=t, characters=c, narration_style=n
+            text_model, theme=t, characters=c, narration_style=n
         ),
         outline_agent_factory=lambda theme, characters, tone, target: agent_mod.build_story_outline_agent(  # pyright: ignore[reportArgumentType]
-            build_text_model(config.text_config),
+            text_model,
             native_output=config.text_config.provider == "ollama",
         ),
         adapt_agent_factory=lambda theme: agent_mod.build_adapt_backstory_agent(  # pyright: ignore[reportArgumentType]
-            build_text_model(config.text_config),
+            text_model,
             theme=theme,
             native_output=config.text_config.provider == "ollama",
         ),
