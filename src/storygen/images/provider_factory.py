@@ -15,6 +15,7 @@ from typing import Literal, get_args
 from storygen.core.models import ImageProviderConfig
 from storygen.core.providers import IMAGE_PROVIDERS
 from storygen.images.base import ImageProvider
+from storygen.images.comfyui_provider import ComfyUIImageProvider
 from storygen.images.gemini_provider import GeminiImageProvider
 from storygen.images.ollama_provider import OllamaImageProvider
 from storygen.images.openai_provider import OpenAIImageProvider
@@ -25,7 +26,7 @@ from storygen.storage.app_state import (
     SUGGESTED_IMAGE_MODELS,
 )
 
-ImageProviderName = Literal["openai", "gemini", "zai", "ollama"]
+ImageProviderName = Literal["openai", "gemini", "zai", "ollama", "comfyui"]
 
 # Public so ``config.py`` can import rather than duplicate the allow-list.
 ALLOWED_IMAGE_PROVIDERS: frozenset[str] = frozenset(get_args(ImageProviderName))
@@ -57,6 +58,8 @@ def _build(
             base_url=base_url,
             on_ref_loss=on_ref_loss,
         )
+    if provider == "comfyui":
+        return ComfyUIImageProvider(model=model, base_url=base_url, on_ref_loss=on_ref_loss)
     if provider == "ollama":
         # Ollama ignores api_key; base_url lets users point at a non-default host.
         return OllamaImageProvider(
