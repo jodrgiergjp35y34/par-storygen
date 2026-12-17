@@ -520,7 +520,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
             try:
                 save = load_game(result.save_id)
             except Exception:
-                self.notify("Could not load story.", severity="error", timeout=5)
+                self.notify(tr("Could not load story."), severity="error", timeout=5)
                 continue
 
             save_id = str(save.id)
@@ -768,7 +768,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
             )
         except Exception:
             _logger.debug("Portrait regeneration failed", exc_info=True)
-            self.notify("Portrait regeneration failed.", severity="error", timeout=5)
+            self.notify(tr("Portrait regeneration failed."), severity="error", timeout=5)
         else:
             save_library_character(entry, portrait_bytes)
             if app_state.auto_open_art_enabled():
@@ -836,7 +836,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
                 )
             except Exception:
                 _logger.debug("Style-transfer failed", exc_info=True)
-                self.notify("Style-transfer failed.", severity="error", timeout=5)
+                self.notify(tr("Style-transfer failed."), severity="error", timeout=5)
                 return
             entry = entry.model_copy(
                 update={
@@ -915,7 +915,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
             char = load_library_character(library_id)
         except Exception:
             _logger.debug("Could not load character", exc_info=True)
-            self.notify("Could not load character.", severity="error", timeout=5)
+            self.notify(tr("Could not load character."), severity="error", timeout=5)
             self._rebuild()
             return
         physical_changed = result.physical_description != char.physical_description
@@ -955,7 +955,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
                 delete_library_character(library_id)
             except Exception:
                 _logger.debug("Delete failed", exc_info=True)
-                self.notify("Delete failed.", severity="error", timeout=5)
+                self.notify(tr("Delete failed."), severity="error", timeout=5)
                 return
             self.notify(f"Removed '{entry.name}' from library.", timeout=5)
             self._rebuild()
