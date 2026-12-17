@@ -2442,6 +2442,48 @@ async def test_pipeline_edit_scene_skips_when_art_disabled(
     app_state.set_art_enabled(True)
 
 
+@pytest.mark.asyncio
+async def test_pipeline_never_stores_memories_for_player_character(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    save = _bootstrap_save(tmp_path, monkeypatch)
+    from storygen.core.models import CharacterMemoryUpdate
+
+    save.characters.append(_char("hero", "Hero"))
+    save.player_character_id = "hero"
+    beat = StoryBeat(
+        narration="The hero makes a promise.",
+        choices=[Choice(id="c1", text="leave")],
+        is_major=False,
+        is_ending=False,
+        character_memory_updates=[
+            CharacterMemoryUpdate(
+                character_id="hero",
+                text="I promised to return.",
+                kind="promise",
+                importance=3,
+            )
+        ],
+    )
+    pipeline = BeatPipeline(
+        beat_agent=FakeBeatAgent(beat),
+        illustration_agent=FakeIllustrationAgent(
+            IllustrationPlan(
+                should_illustrate=False,
+                image_prompt="",
+                featured_character_ids=[],
+                reasoning="",
+            )
+        ),
+        summary_agent=None,
+        image_provider=FakeImageProvider(),
+        callbacks=PipelineCallbacks(),
+    )
+    await pipeline.advance(save, from_node_id="root", choice_id="c1")
+    hero = next(character for character in save.characters if character.id == "hero")
+    assert hero.memories == []
+
+
 # --- NPC memory merge tests ---
 
 
