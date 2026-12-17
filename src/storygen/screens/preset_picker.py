@@ -12,6 +12,7 @@ from textual.events import Click
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Label, Static
 
+from storygen.i18n import tr
 from storygen.core.presets import StoryPreset, load_all_presets
 
 
@@ -32,7 +33,7 @@ class PresetPickerScreen(Screen[None]):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
         with Vertical(id="preset-screen-container"):
-            yield Label("Quick Start — Choose a Story", id="preset-screen-title")
+            yield Label(tr("Quick Start — Choose a Story"), id="preset-screen-title")
             with VerticalScroll(id="preset-screen-list"):
                 for preset in self._presets:
                     yield Static(
@@ -40,7 +41,7 @@ class PresetPickerScreen(Screen[None]):
                         id=f"ps-{id(preset)}",
                         classes="preset-card",
                     )
-            yield Button("Back", id="preset-screen-back")
+            yield Button(tr("Back"), id="preset-screen-back")
         yield Footer()
 
     def on_click(self, event: Click) -> None:
