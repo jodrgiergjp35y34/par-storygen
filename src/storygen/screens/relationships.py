@@ -10,6 +10,7 @@ from textual.containers import VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Footer, Static
 
+from storygen.i18n import tr
 from storygen.core.models import Character, CharacterId, Relationship, RelationshipType
 
 _REL_TYPE_ICONS: dict[RelationshipType, str] = {
@@ -87,16 +88,16 @@ class RelationshipsScreen(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         with VerticalScroll(id="rel-container"):
-            yield Static("Relationships", id="rel-title")
+            yield Static(tr("Relationships"), id="rel-title")
             yield Static(self._build_renderable(), id="rel-content")
-            yield Static("Press Esc or q to close", id="rel-footer")
+            yield Static(tr("Press Esc or q to close"), id="rel-footer")
         yield Footer()
 
     def on_mount(self) -> None:
         self._apply_header()
 
     def _apply_header(self) -> None:
-        self.title = "Relationships"
+        self.title = tr("Relationships")
         self.sub_title = f"{len(self._relationships)} relationship(s)"
 
     def action_close(self) -> None:
