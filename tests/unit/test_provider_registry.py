@@ -66,8 +66,8 @@ _EXPECTED_IMAGE_PROVIDER_CHOICES: tuple[tuple[str, str], ...] = (
     ("OpenAI gpt-image", "openai"),
     ("Google Gemini (Nano Banana 2/Pro)", "gemini"),
     ("Z.AI GLM-image", "zai"),
-    ("Ollama (local, macOS-only)", "ollama"),
     ("ComfyUI (local)", "comfyui"),
+    ("Ollama (local, macOS-only)", "ollama"),
 )
 
 
