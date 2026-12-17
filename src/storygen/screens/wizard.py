@@ -534,7 +534,7 @@ class WizardScreen(Screen[None]):
             else:
                 source = "[$text-muted]★generated[/]"
             parts.append(f"  {c.name} {source}  [@click=screen._remove_character('{c.id}')]✕[/]")
-        self._cast_list.update("Cast:\n" + "\n".join(parts))
+        self._cast_list.update(tr("Cast:") + "\n" + "\n".join(parts))
         self._cast_list.display = True
 
     def _remove_character(self, char_id: str) -> None:
