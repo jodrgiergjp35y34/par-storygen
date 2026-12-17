@@ -112,10 +112,10 @@ STYLE_OPTIONS: list[tuple[str, str]] = [
 ]
 
 READER_LEVEL_OPTIONS: list[tuple[str, str]] = [
-    ("Ages 0-5", "ages_0_5"),
-    ("Ages 6-10", "ages_6_10"),
-    ("Ages 11-15", "ages_11_15"),
-    ("Ages 15+", "ages_15_plus"),
+    (tr("Ages 0-5"), "ages_0_5"),
+    (tr("Ages 6-10"), "ages_6_10"),
+    (tr("Ages 11-15"), "ages_11_15"),
+    (tr("Ages 15+"), "ages_15_plus"),
 ]
 
 
@@ -241,9 +241,9 @@ class WizardScreen(Screen[None]):
             restrict=r"\d*",
         )
         self._pacing_input = RadioSet(
-            "Slow — long narration, fewer but weightier choices",
-            RadioButton("Moderate — balanced narration and choices", value=True),
-            "Fast — short narration, more frequent choices",
+            tr("Slow — long narration, fewer but weightier choices"),
+            RadioButton(tr("Moderate — balanced narration and choices"), value=True),
+            tr("Fast — short narration, more frequent choices"),
             id="wizard-pacing",
         )
         self._pacing: str = defaults.pacing
@@ -516,7 +516,7 @@ class WizardScreen(Screen[None]):
             self._pending_ref_images[new_char_id] = (str(result.source_path), png_bytes)
             self._pending_portrait_bytes[new_char_id] = generated
 
-        self.notify("Added character from reference image.", timeout=5)
+        self.notify(tr("Added character from reference image."), timeout=5)
         self._refresh_cast_list()
 
     def _refresh_cast_list(self) -> None:
@@ -578,27 +578,27 @@ class WizardScreen(Screen[None]):
             widget.display = False  # pyright: ignore[reportAttributeAccessIssue]
 
         if self.current_step == WizardStep.THEME:
-            self._hint.update(tr("Describe your story setting, or leave blank for a surprise."))
+            self._hint.update(tr(tr("Describe your story setting, or leave blank for a surprise.")))
             self._theme_area.display = True
             self._preset_button.display = True
             self._theme_area.focus()
         elif self.current_step == WizardStep.TONE:
-            self._hint.update(tr("Pick a tone preset. Choose Custom to enter your own descriptor."))
+            self._hint.update(tr(tr("Pick a tone preset. Choose Custom to enter your own descriptor.")))
             self._tone_select.display = True
             self._tone_descriptor.display = cast(str, self._tone_select.value) == "custom"
         elif self.current_step == WizardStep.STYLE:
-            self._hint.update(tr("Choose narration style."))
+            self._hint.update(tr(tr("Choose narration style.")))
             self._style_select.display = True
         elif self.current_step == WizardStep.ART_STYLE:
             self._hint.update(
-                tr("Describe the visual style for illustrations (applied to portraits")
-                " and scene images)."
+                tr(tr("Describe the visual style for illustrations (applied to portraits"))
+                tr(" and scene images).")
             )
             self._art_style_input.display = True
             self._art_style_input.focus()
         elif self.current_step == WizardStep.LENGTH:
             self._hint.update(
-                "Approximate story length in major beats — guides pacing toward"
+                tr("Approximate story length in major beats — guides pacing toward")
                 f" an ending. Default {app_state.DEFAULT_TARGET_MAJOR_BEATS};"
                 f" clamped to {app_state.MIN_TARGET_MAJOR_BEATS}-"
                 f"{app_state.MAX_TARGET_MAJOR_BEATS}."
@@ -608,8 +608,8 @@ class WizardScreen(Screen[None]):
             self._pacing_input.display = True
         elif self.current_step == WizardStep.READER_LEVEL:
             self._hint.update(
-                tr("Select the target reader age range. This adjusts vocabulary,")
-                " sentence complexity, and thematic depth."
+                tr(tr("Select the target reader age range. This adjusts vocabulary,"))
+                tr(" sentence complexity, and thematic depth.")
             )
             self._reader_level_select.display = True
         elif self.current_step == WizardStep.CHARACTERS:
@@ -626,7 +626,7 @@ class WizardScreen(Screen[None]):
             self._refresh_cast_list()
         elif self.current_step == WizardStep.CONFIRM:
             self._hint.update(
-                tr("Choose which character you control. The AI will not decide this")
+                tr(tr("Choose which character you control. The AI will not decide this"))
                 " character's unchosen actions, dialogue, or private thoughts."
             )
             self._player_character_select.display = True
@@ -734,7 +734,7 @@ class WizardScreen(Screen[None]):
 
         presets = load_all_presets()
         if not presets:
-            self.notify("No presets available", severity="warning", timeout=5)
+            self.notify(tr("No presets available"), severity="warning", timeout=5)
             return
 
         def _on_pick(preset: StoryPreset | None) -> None:
@@ -770,7 +770,7 @@ class WizardScreen(Screen[None]):
 
         theme_text = self._theme_area.text.strip()
         if not theme_text:
-            self.notify("Enter a theme first", severity="warning", timeout=3)
+            self.notify(tr("Enter a theme first"), severity="warning", timeout=3)
             return
 
         preset = StoryPreset(
@@ -844,7 +844,7 @@ class WizardScreen(Screen[None]):
         if self._flow is None:
             return
         self._theme_area.read_only = True
-        self.notify("Generating theme…", timeout=5)
+        self.notify(tr("Generating theme…"), timeout=5)
         self._theme = await self._flow.propose_theme(self._theme_area.text)
         self.current_step = WizardStep.TONE
 
@@ -852,7 +852,7 @@ class WizardScreen(Screen[None]):
         preset = cast(str, self._tone_select.value)
         descriptor = self._tone_descriptor.value.strip() or None
         if preset == "custom" and not descriptor:
-            self.notify("Custom tone needs a descriptor.", severity="warning")
+            self.notify(tr("Custom tone needs a descriptor."), severity="warning")
             return
         self._tone = Tone(preset=cast(_TonePreset, preset), custom_descriptor=descriptor)
         self.current_step = WizardStep.STYLE
@@ -889,9 +889,9 @@ class WizardScreen(Screen[None]):
         if self._flow is None:
             return
         if self._theme is None:
-            self.notify("Theme not set — go back to the Theme step.", severity="warning")
+            self.notify(tr("Theme not set — go back to the Theme step."), severity="warning")
             return
-        self.notify("Generating characters…", timeout=5)
+        self.notify(tr("Generating characters…"), timeout=5)
         self._user_character_prompt = self._char_area.text
         # Preserve any library-imported characters across a Generate
         # click; generate_characters returns only LLM-invented cast.
@@ -927,16 +927,16 @@ class WizardScreen(Screen[None]):
         if self._flow is None:
             return
         if self._theme is None:
-            self.notify("Theme not set — go back to the Theme step.", severity="warning")
+            self.notify(tr("Theme not set — go back to the Theme step."), severity="warning")
             return
         if self._tone is None:
-            self.notify("Tone not set — go back to the Tone step.", severity="warning")
+            self.notify(tr("Tone not set — go back to the Tone step."), severity="warning")
             return
         if self._player_character_select.value is Select.NULL:
-            self.notify("Choose the character you will control.", severity="warning")
+            self.notify(tr("Choose the character you will control."), severity="warning")
             return
         player_character_id = cast(str, self._player_character_select.value)
-        self.notify("Building your story world…", timeout=5)
+        self.notify(tr("Building your story world…"), timeout=5)
         self._progress.update("[dim]⏳ Preparing…[/dim]")
         # Build pending ref-image writes: char_id -> (ref_png, portrait_png_or_none)
         pending_ref_writes = {
