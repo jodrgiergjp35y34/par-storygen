@@ -61,6 +61,19 @@ def test_beat_prompt_uses_target_major_beats() -> None:
     assert "beat 13+" not in out
 
 
+def test_beat_prompt_target_length_does_not_force_story_ending() -> None:
+    theme = Theme(title="t", setting="s", premise="p", keywords=[])
+    tone = Tone(preset="serious", custom_descriptor=None)
+    out = beat_system_prompt(
+        theme=theme, tone=tone, narration_style="third_person", target_major_beats=5
+    )
+    lower = out.lower()
+    assert "not a limit" in lower
+    assert "does not automatically end the story" in lower
+    assert "changed objective" in lower
+    assert "never force an ending merely because a target length has been reached" in lower
+
+
 def test_beat_prompt_default_target_is_five() -> None:
     theme = Theme(title="t", setting="s", premise="p", keywords=[])
     tone = Tone(preset="serious", custom_descriptor=None)
