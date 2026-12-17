@@ -1747,6 +1747,8 @@ export interface components {
              * @default third_person
              */
             narration_style: string;
+            /** Player Character Id */
+            player_character_id?: string | null;
             /**
              * Pacing
              * @default moderate
