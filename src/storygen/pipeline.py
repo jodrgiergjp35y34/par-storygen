@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 from storygen.core.models import (
     Character,
     CharacterMemory,
+    CharacterMemoryUpdate,
     Choice,
     IllustrationPlan,
     Relationship,
@@ -56,15 +57,22 @@ from storygen.storage.tree import segment_since_last_summary
 _logger = logging.getLogger(__name__)
 
 
-def _merge_character_memories(save: GameSave, updates: list[object], new_node_id: str) -> None:
+def _merge_character_memories(
+    save: GameSave, updates: list[CharacterMemoryUpdate], new_node_id: str
+) -> None:
     """Persist durable NPC memories, retaining at most 12 per character."""
     by_id = {character.id: index for index, character in enumerate(save.characters)}
     for update in updates:
-        index = by_id.get(getattr(update, "character_id", None))
+        index = by_id.get(update.character_id)
         if index is None:
             continue
         character = save.characters[index]
-        memory = CharacterMemory(text=update.text, kind=update.kind, importance=update.importance, updated_at_node_id=new_node_id)
+        memory = CharacterMemory(
+            text=update.text,
+            kind=update.kind,
+            importance=update.importance,
+            updated_at_node_id=new_node_id,
+        )
         memories = [item for item in character.memories if item.text != memory.text]
         memories.append(memory)
         while len(memories) > 12:
