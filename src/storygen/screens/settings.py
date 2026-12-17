@@ -48,9 +48,9 @@ from storygen.tts.player import TTSPlayer
 from storygen.i18n import get_language, set_language, tr
 
 PACING_OPTIONS: list[tuple[str, str]] = [
-    ("Slow", "slow"),
-    ("Moderate", "moderate"),
-    ("Fast", "fast"),
+    (tr("Slow"), "slow"),
+    (tr("Moderate"), "moderate"),
+    (tr("Fast"), "fast"),
 ]
 
 
@@ -1071,7 +1071,7 @@ class SettingsScreen(Screen[None]):
     async def _on_refresh_tts_voices(self, event: Button.Pressed) -> None:
         del event
         if self._tts_player is None:
-            self.notify("TTS player not available.", severity="warning", timeout=3)
+            self.notify(tr("TTS player not available."), severity="warning", timeout=3)
             return
         provider = cast(str, self._tts_provider_select.value)
         api_key = self._tts_api_key_input.value.strip()
@@ -1079,27 +1079,27 @@ class SettingsScreen(Screen[None]):
         voices = await self._tts_player.refresh_voices()
         if voices:
             self._populate_tts_voices()
-            self.notify(f"Loaded {len(voices)} voices.", timeout=3)
+            self.notify(f"{tr('Loaded ')}{len(voices)}", timeout=3)
         else:
             self._populate_tts_voices()
-            self.notify("No voices found.", severity="warning", timeout=3)
+            self.notify(tr("No voices found."), severity="warning", timeout=3)
 
     @on(Button.Pressed, "#btn-preview-voice")
     def _on_preview_voice(self, event: Button.Pressed) -> None:
         del event
         if self._tts_player is None:
-            self.notify("TTS player not available.", severity="warning", timeout=3)
+            self.notify(tr("TTS player not available."), severity="warning", timeout=3)
             return
         # Select.NULL (the value after set_options drops a stale selection) is
         # truthy and str()s to 'Select.NULL' — only a real str is a selection.
         voice = self._tts_voice_select.value
         if not isinstance(voice, str) or voice == "":
-            self.notify("Select a voice first.", severity="warning", timeout=3)
+            self.notify(tr("Select a voice first."), severity="warning", timeout=3)
             return
         provider = cast(str, self._tts_provider_select.value)
         api_key = self._tts_api_key_input.value.strip()
         self._tts_player.configure(provider, api_key=api_key, voice=voice)
-        self.notify("Generating voice preview...", timeout=10)
+        self.notify(tr("Generating voice preview..."), timeout=10)
         self.run_worker(self._preview_voice_worker(), exclusive=True, name="tts-preview")
 
     async def _preview_voice_worker(self) -> None:
@@ -1482,4 +1482,4 @@ class SettingsScreen(Screen[None]):
         self._refresh_tts_api_key_status(app_state.DEFAULT_TTS_PROVIDER)
         self._populate_tts_voices("")
         self.call_after_refresh(self._clear_suppress_flag)
-        self.notify("Reset to defaults — press Save to persist.", timeout=3)
+        self.notify(tr("Reset to defaults — press Save to persist."), timeout=3)
