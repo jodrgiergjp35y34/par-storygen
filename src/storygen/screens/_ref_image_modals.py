@@ -24,6 +24,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Button, DirectoryTree, Input, RadioButton, RadioSet, Static
 
+from storygen.i18n import tr
 from storygen.widgets.image_util import pixels_from_image
 
 _logger = logging.getLogger(__name__)
@@ -102,7 +103,7 @@ class ImageFilePickerModal(Screen[Path | None]):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="file-picker-box"):
-            yield Static("Select Image File", id="file-picker-title")
+            yield Static(tr("Select Image File"), id="file-picker-title")
             with VerticalScroll(id="file-picker-tree"):
                 yield _ImageDirectoryTree(self._start_path)
             with Horizontal(id="file-picker-path-row"):
@@ -207,19 +208,19 @@ class ReferenceImageModal(Screen[ReferenceImageResult | None]):
                 f"Reference image for {self._character_name}",
                 id="ref-image-title",
             )
-            yield Static("Image path:", id="ref-image-path-label")
+            yield Static(tr("Image path:"), id="ref-image-path-label")
             with Horizontal():
                 yield self._path_input
                 yield self._browse_btn
             yield Static(id="ref-image-preview")
-            yield Static("Mode:", id="ref-image-mode-label")
+            yield Static(tr("Mode:"), id="ref-image-mode-label")
             with RadioSet(id="ref-image-radios"):
                 yield RadioButton("Use as-is", value=True, id="ref-mode-as-is")
                 yield RadioButton(
                     "Style-transfer (regenerate in art style)", id="ref-mode-transfer"
                 )
             with Vertical(id="ref-style-row"):
-                yield Static("Art style:", id="ref-style-label")
+                yield Static(tr("Art style:"), id="ref-style-label")
                 yield self._style_input
             with Horizontal(id="ref-image-buttons"):
                 yield self._cancel_btn
