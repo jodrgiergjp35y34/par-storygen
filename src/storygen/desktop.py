@@ -120,7 +120,12 @@ class DesktopWindow(QMainWindow):
         self.select_page(0)
         # One shared sound layer covers navigation, wizard actions and cards.
         for control in self.findChildren(QPushButton):
-            control.clicked.connect(lambda _checked=False: self.sounds.play("click"))
+            sound = "navigate" if control.objectName() == "nav" else (
+                "confirm" if control.objectName() == "primary" else "click"
+            )
+            control.clicked.connect(
+                lambda _checked=False, effect=sound: self.sounds.play(effect)
+            )
 
     def add_nav(self, layout: QVBoxLayout, label: str, index: int) -> None:
         button = QPushButton(label)
