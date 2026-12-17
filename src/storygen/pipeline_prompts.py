@@ -61,6 +61,17 @@ def build_beat_prompt(save: GameSave, from_node_id: str, choice_text: str) -> st
             cast_lines.append(line)
         sections.append("CAST:\n" + "\n".join(cast_lines))
 
+    if save.story_outline is not None:
+        outline = save.story_outline
+        outline_lines = [f"Overall direction: {outline.summary}"]
+        if outline.major_events:
+            outline_lines.append("Possible milestones (not mandatory):\n" + "\n".join(f"- {item}" for item in outline.major_events))
+        if outline.possible_directions:
+            outline_lines.append("Possible branches (follow player choices):\n" + "\n".join(f"- {item}" for item in outline.possible_directions))
+        if outline.open_threads:
+            outline_lines.append("Open threads (develop only when natural):\n" + "\n".join(f"- {item}" for item in outline.open_threads))
+        sections.append("FLEXIBLE STORY OUTLINE:\n" + "\n".join(outline_lines) + "\nThis outline is guidance, not a script. Player choices and established events take priority.")
+
     if save.relationships:
         char_names = {c.id: c.name for c in save.characters}
         name_to_id = {c.name: c.id for c in save.characters}
