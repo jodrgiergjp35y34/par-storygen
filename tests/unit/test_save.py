@@ -103,6 +103,22 @@ def test_save_and_load_round_trip(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
     assert restored == save
 
 
+def test_story_outline_round_trip_in_save(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from storygen.core.models import StoryOutline
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    save = _make_save()
+    save.story_outline = StoryOutline(
+        summary="An open-ended adventure.",
+        major_events=["Reach the capital"],
+        possible_directions=["Join the crew"],
+        open_threads=["A broken promise"],
+    )
+    save_game(save)
+    restored = load_game(str(save.id))
+    assert restored.story_outline == save.story_outline
+
+
 def test_load_backfills_creation_prompts_from_wizard_debug_cache(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
