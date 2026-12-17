@@ -10,6 +10,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Button, Checkbox, Footer, Header, Static
 
+from storygen.i18n import tr
 from storygen.screens._widget_ids import decode_id_part, encode_id_part
 from storygen.storage import paths
 from storygen.storage.save import GameSave, load_game
@@ -84,8 +85,8 @@ class StoryImportModal(Screen[list[StoryImportResult] | None]):
         yield Header(show_clock=False)
         yield self._scroll
         with Horizontal(id="story-import-footer"):
-            yield Button("Import Selected", id="btn-do-import", variant="primary")
-            yield Button("Cancel", id="btn-cancel-import")
+            yield Button(tr("Import Selected"), id="btn-do-import", variant="primary")
+            yield Button(tr("Cancel"), id="btn-cancel-import")
         yield Footer()
 
     def on_mount(self) -> None:
