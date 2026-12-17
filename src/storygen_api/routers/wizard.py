@@ -54,10 +54,6 @@ def _build_flow(config: AppConfig) -> WizardFlow:
         outline_agent_factory=lambda theme, characters, tone, target: agent_mod.build_story_outline_agent(  # pyright: ignore[reportArgumentType]
             text_model, native_output=config.text_config.provider == "ollama"
         ),
-        outline_agent_factory=lambda theme, characters, tone, target: agent_mod.build_story_outline_agent(  # pyright: ignore[reportArgumentType]
-            build_text_model(config.text_config),
-            native_output=config.text_config.provider == "ollama",
-        ),
         adapt_agent_factory=lambda theme: agent_mod.build_adapt_backstory_agent(  # pyright: ignore[reportArgumentType]
             text_model, theme=theme, native_output=config.text_config.provider == "ollama"
         ),
@@ -122,6 +118,10 @@ async def wizard_confirm(
         ),
         blurb_agent_factory=lambda t, c, n: agent_mod.build_blurb_agent(  # pyright: ignore[reportArgumentType]
             build_text_model(config.text_config), theme=t, characters=c, narration_style=n
+        ),
+        outline_agent_factory=lambda theme, characters, tone, target: agent_mod.build_story_outline_agent(  # pyright: ignore[reportArgumentType]
+            build_text_model(config.text_config),
+            native_output=config.text_config.provider == "ollama",
         ),
         adapt_agent_factory=lambda theme: agent_mod.build_adapt_backstory_agent(  # pyright: ignore[reportArgumentType]
             build_text_model(config.text_config),
