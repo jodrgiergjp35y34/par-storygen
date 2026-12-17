@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 
 from storygen.core.models import (
     Character,
+    CharacterMemory,
     Choice,
     IllustrationPlan,
     Relationship,
@@ -53,6 +54,23 @@ from storygen.storage.tree import segment_since_last_summary
 # screens/* already surface user-facing toasts; this is the diagnostic
 # backstop that tells operators *why* a portrait or illustration is blank.
 _logger = logging.getLogger(__name__)
+
+
+def _merge_character_memories(save: GameSave, updates: list[object], new_node_id: str) -> None:
+    """Persist durable NPC memories, retaining at most 12 per character."""
+    by_id = {character.id: index for index, character in enumerate(save.characters)}
+    for update in updates:
+        index = by_id.get(getattr(update, "character_id", None))
+        if index is None:
+            continue
+        character = save.characters[index]
+        memory = CharacterMemory(text=update.text, kind=update.kind, importance=update.importance, updated_at_node_id=new_node_id)
+        memories = [item for item in character.memories if item.text != memory.text]
+        memories.append(memory)
+        while len(memories) > 12:
+            drop_index = min(range(len(memories)), key=lambda i: (memories[i].importance, i))
+            memories.pop(drop_index)
+        save.characters[index] = character.model_copy(update={"memories": memories})
 
 
 class BeatAgentLike(Protocol):
@@ -407,6 +425,9 @@ class BeatPipeline:
 
         if beat.relationship_updates:
             _merge_relationships(save, beat.relationship_updates, new_node_id)
+
+        if beat.character_memory_updates:
+            _merge_character_memories(save, beat.character_memory_updates, new_node_id)
 
     async def _maybe_generate_summary(
         self, save: GameSave, beat: StoryBeat, new_node_id: str
