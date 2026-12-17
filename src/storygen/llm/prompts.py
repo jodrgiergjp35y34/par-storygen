@@ -163,7 +163,7 @@ def beat_system_prompt(
         " a changed objective, new relationships, travel, or further adventures"
         " may continue the same story. The target of approximately"
         f" {target_major_beats} major beats is a pacing suggestion, NOT a limit."
-        f" Around {tighten_threshold} major beats, consider whether the current"
+        f" At about {tighten_threshold} major beats, consider whether the current"
         " arc is ready for a meaningful turning point, but follow the player's"
         " choices and the established world rather than rushing to closure."
         " Never force an ending merely because a target length has been reached."
