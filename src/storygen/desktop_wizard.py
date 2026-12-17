@@ -26,31 +26,7 @@ class DesktopWizardPage(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.config = load_config()
-        self.text_model = build_text_model(self.config.text_config)
-        self.image_provider = build_split_provider(
-            art_config=self.config.image_config,
-            character_config=self.config.character_image_config,
-        )
-        native = self.config.text_config.provider == "ollama"
-        self.flow = WizardFlow(
-            text_config=self.config.text_config,
-            image_config=self.config.image_config,
-            character_image_config=self.config.character_image_config,
-            theme_agent=agents.build_theme_agent(self.text_model, native_output=native),
-            character_agent_factory=lambda theme: agents.build_character_agent(
-                self.text_model, theme=theme, native_output=native
-            ),
-            blurb_agent_factory=lambda theme, chars, style: agents.build_blurb_agent(
-                self.text_model, theme=theme, characters=chars, narration_style=style
-            ),
-            outline_agent_factory=lambda theme, chars, tone, target: agents.build_story_outline_agent(
-                self.text_model, native_output=native
-            ),
-            adapt_agent_factory=lambda theme: agents.build_adapt_backstory_agent(
-                self.text_model, theme=theme, native_output=native
-            ),
-            image_provider=self.image_provider,
-        )
+        self.flow: WizardFlow | None = None
         self.theme: Theme | None = None
         self.characters = []
 
@@ -145,6 +121,36 @@ class DesktopWizardPage(QWidget):
         layout.addWidget(self.begin_button)
         layout.addStretch(1)
 
+    def _ensure_flow(self) -> WizardFlow:
+        """Build providers on first use so a missing API key cannot crash app startup."""
+        if self.flow is None:
+            self.text_model = build_text_model(self.config.text_config)
+            self.image_provider = build_split_provider(
+                art_config=self.config.image_config,
+                character_config=self.config.character_image_config,
+            )
+            native = self.config.text_config.provider == "ollama"
+            self.flow = WizardFlow(
+                text_config=self.config.text_config,
+                image_config=self.config.image_config,
+                character_image_config=self.config.character_image_config,
+                theme_agent=agents.build_theme_agent(self.text_model, native_output=native),
+                character_agent_factory=lambda theme: agents.build_character_agent(
+                    self.text_model, theme=theme, native_output=native
+                ),
+                blurb_agent_factory=lambda theme, chars, style: agents.build_blurb_agent(
+                    self.text_model, theme=theme, characters=chars, narration_style=style
+                ),
+                outline_agent_factory=lambda theme, chars, tone, target: agents.build_story_outline_agent(
+                    self.text_model, native_output=native
+                ),
+                adapt_agent_factory=lambda theme: agents.build_adapt_backstory_agent(
+                    self.text_model, theme=theme, native_output=native
+                ),
+                image_provider=self.image_provider,
+            )
+        return self.flow
+
     def _run_task(self, title: str, description: str, task):
         dialog = ProgressDialog(
             self, title=title, description=description, allow_cancel=False
@@ -178,7 +184,7 @@ class DesktopWizardPage(QWidget):
 
     def _theme_task(self, prompt: str, report):
         report("物語のテーマを生成中…", None, None)
-        return asyncio.run(self.flow.propose_theme(prompt))
+        return asyncio.run(self._ensure_flow().propose_theme(prompt))
 
     def generate_cast(self) -> None:
         if self.theme is None:
@@ -204,7 +210,7 @@ class DesktopWizardPage(QWidget):
 
     def _cast_task(self, prompt: str, report):
         report("登場人物を生成中…", None, None)
-        return asyncio.run(self.flow.generate_characters(
+        return asyncio.run(self._ensure_flow().generate_characters(
             cast(Theme, self.theme), user_prompt=prompt
         ))
 
@@ -244,6 +250,6 @@ class DesktopWizardPage(QWidget):
     def _save_task(self, options: dict, report):
         def on_progress(stage: str) -> None:
             report(stage, None, None)
-        return asyncio.run(self.flow.build_initial_save(
+        return asyncio.run(self._ensure_flow().build_initial_save(
             **options, on_progress=on_progress
         ))
