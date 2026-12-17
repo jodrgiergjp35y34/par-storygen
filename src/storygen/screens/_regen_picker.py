@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import ClassVar
 
+from storygen.i18n import tr
 from textual.app import ComposeResult
 from textual.containers import Vertical
 from textual.screen import Screen
@@ -46,11 +47,11 @@ class RegenPickerModal(Screen[str | None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("escape", "cancel", "Cancel"),
-        ("i", "pick_retry", "Regen image"),
-        ("e", "pick_edit", "Edit regen"),
-        ("b", "pick_beat", "Regen beat"),
-        ("a", "pick_audio", "Regen audio"),
+        ("escape", "cancel", tr("Cancel")),
+        ("i", "pick_retry", tr("Regen image")),
+        ("e", "pick_edit", tr("Edit regen")),
+        ("b", "pick_beat", tr("Regen beat")),
+        ("a", "pick_audio", tr("Regen audio")),
     ]
 
     def __init__(
@@ -69,14 +70,14 @@ class RegenPickerModal(Screen[str | None]):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="regen-box"):
-            yield Static("Regen", id="regen-title")
+            yield Static(tr("Regen"), id="regen-title")
             with Vertical(id="regen-options"):
-                yield Button("Regen image  [i]", id="btn-retry", disabled=not self._can_retry)
-                yield Button("Edit regen   [e]", id="btn-edit", disabled=not self._can_edit)
-                yield Button("Regen beat   [b]", id="btn-beat", disabled=not self._can_beat)
-                yield Button("Regen audio  [a]", id="btn-audio", disabled=not self._can_audio)
+                yield Button(tr("Regen image  [i]"), id="btn-retry", disabled=not self._can_retry)
+                yield Button(tr("Edit regen   [e]"), id="btn-edit", disabled=not self._can_edit)
+                yield Button(tr("Regen beat   [b]"), id="btn-beat", disabled=not self._can_beat)
+                yield Button(tr("Regen audio  [a]"), id="btn-audio", disabled=not self._can_audio)
             with Vertical(id="regen-cancel"):
-                yield Button(tr("Cancel"), id="btn-cancel")
+                yield Button(tr(tr("Cancel")), id="btn-cancel")
         yield Footer()
 
     def _pick(self, action: str) -> None:
