@@ -256,7 +256,7 @@ def test_pacing_hint_fast_tightens_sooner() -> None:
 def test_pacing_hint_fast_climax_earlier() -> None:
     # target=5, fast -> climax=3
     result = _pacing_hint_for_depth(3, 5, "fast")
-    assert "tightening" in result
+    assert "may be approaching an important turning point" in result
 
 
 def test_pacing_hint_climax_is_not_a_forced_ending() -> None:
