@@ -25,6 +25,7 @@ from textual.events import Click
 from textual.screen import Screen
 from textual.widgets import Button, Checkbox, RadioButton, RadioSet, Static, TextArea
 
+from storygen.i18n import tr
 from storygen.widgets.image_util import pixels_from_image
 
 
@@ -141,17 +142,17 @@ class ArtEditModal(Screen[ArtEditResult | None]):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="art-edit-box"):
-            yield Static("Edit Art", id="art-edit-title")
+            yield Static(tr("Edit Art"), id="art-edit-title")
             # Thumbnail preview — clickable to open full-res
             if self._image_bytes:
                 thumb = _render_thumb(self._image_bytes)
                 if thumb:
                     yield Static(thumb, id="art-edit-thumb", classes="clickable-thumb")
             # Mode selector
-            yield Static("Mode:", id="art-edit-mode-label")
+            yield Static(tr("Mode:"), id="art-edit-mode-label")
             yield self._mode_radios
             # Original prompt (read-only)
-            yield Static("Original prompt:", id="art-edit-original-label")
+            yield Static(tr("Original prompt:"), id="art-edit-original-label")
             yield Static(self._original_prompt, id="art-edit-original", markup=False)
             # Input area
             yield self._input_label
