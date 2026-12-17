@@ -198,6 +198,7 @@ class WizardConfirmRequest(BaseModel):
     tone: dict[str, object]
     narration_style: str = "third_person"
     characters: list[dict[str, object]]
+    player_character_id: str | None = None
     art_style: str = "children's story book"
     target_major_beats: int = 5
     reader_level: str = "ages_11_15"
