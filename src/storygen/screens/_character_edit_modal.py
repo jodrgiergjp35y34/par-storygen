@@ -31,6 +31,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static, TextArea
 
+from storygen.i18n import tr
 from storygen.core.models import Character
 
 
@@ -126,13 +127,13 @@ class CharacterEditModal(ModalScreen[CharacterEditResult | None]):
     def compose(self) -> ComposeResult:
         with Vertical(id="char-edit-box"):
             yield Static(f"Edit {self._char.name}", id="char-edit-title")
-            yield Static("Name", classes="char-edit-label")
+            yield Static(tr("Name"), classes="char-edit-label")
             yield self._name_input
-            yield Static("Personality", classes="char-edit-label")
+            yield Static(tr("Personality"), classes="char-edit-label")
             yield self._personality_area
-            yield Static("Physical description", classes="char-edit-label")
+            yield Static(tr("Physical description"), classes="char-edit-label")
             yield self._physical_area
-            yield Static("Backstory", classes="char-edit-label")
+            yield Static(tr("Backstory"), classes="char-edit-label")
             yield self._backstory_area
             yield self._warning
             with Horizontal(id="char-edit-buttons"):
@@ -157,7 +158,7 @@ class CharacterEditModal(ModalScreen[CharacterEditResult | None]):
     def _attempt_save(self) -> None:
         name = self._name_input.value.strip()
         if not name:
-            self.notify("Name cannot be empty.", severity="error")
+            self.notify(tr("Name cannot be empty."), severity="error")
             return
         result = CharacterEditResult(
             name=name,
