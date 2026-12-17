@@ -221,9 +221,9 @@ class PlayScreen(Screen[None]):
 
         self.app.push_screen(  # pyright: ignore[reportUnknownMemberType]
             ConfirmModal(
-                "Auto-select is enabled. Start auto-playing this story now?",
-                confirm_label="Start auto-play",
-                cancel_label="Not now",
+                tr("Auto-select is enabled. Start auto-playing this story now?"),
+                confirm_label=tr("Start auto-play"),
+                cancel_label=tr("Not now"),
             ),
             _after_confirm,
         )
@@ -271,7 +271,7 @@ class PlayScreen(Screen[None]):
             fig = Figlet(font="blocky")
             from storygen.screens.intro import gradient_text
 
-            banner = gradient_text(fig.renderText("The End"))
+            banner = gradient_text(fig.renderText(tr("The End")))
             self._story.set_renderable(Group(Text(node.narration), Text(), Align.center(banner)))
         else:
             self._story.set_text(node.narration)
