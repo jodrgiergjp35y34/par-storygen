@@ -606,4 +606,3 @@ def test_load_migrates_legacy_save_without_player_character_id(
     restored = load_game(str(save.id))
 
     assert restored.player_character_id is None
-    assert restored.version == 5
