@@ -280,14 +280,14 @@ class LoadGameScreen(Screen[None]):
         )
         buttons = Horizontal(classes="load-buttons")
         meta.mount(buttons)
-        buttons.mount(Button("Load", id=f"load-{save.id}", variant="primary"))
-        buttons.mount(Button("Details", id=f"details-{save.id}"))
-        regen_btn = Button("Regen Cover", id=f"regen-{save.id}")
+        buttons.mount(Button(tr("Load"), id=f"load-{save.id}", variant="primary"))
+        buttons.mount(Button(tr("Details"), id=f"details-{save.id}"))
+        regen_btn = Button(tr("Regen Cover"), id=f"regen-{save.id}")
         regen_btn.disabled = (
             self._image_provider_factory is None or str(save.id) in self._cover_busy
         )
         buttons.mount(regen_btn)
-        buttons.mount(Button("Delete", id=f"delete-{save.id}", variant="error"))
+        buttons.mount(Button(tr("Delete"), id=f"delete-{save.id}", variant="error"))
 
     def _render_cover(self, save: GameSave) -> Static:
         """Half-block thumbnail of the save's cover (root-node image).
@@ -311,7 +311,7 @@ class LoadGameScreen(Screen[None]):
             abs_path,
             size=(80, 40),
             css_class="load-cover",
-            placeholder="(no cover)",
+            placeholder=tr("(no cover)"),
             on_click=open_in_system_viewer,
         )
 
