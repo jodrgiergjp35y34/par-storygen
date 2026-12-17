@@ -475,6 +475,7 @@ async def test_wizard_flow_accumulates_token_usage_into_save(
             self.output = output
             self._u = _Usage(in_tok=in_tok, out_tok=out_tok)
 
+        @property
         def usage(self) -> _Usage:
             return self._u
 
