@@ -4,6 +4,21 @@ from __future__ import annotations
 
 from storygen.core.models import Character, NarrationStyle, Pacing, ReaderLevel, Theme, Tone
 from storygen.storage.app_state import DEFAULT_TARGET_MAJOR_BEATS
+from storygen.i18n import get_language
+
+
+
+
+def _language_instruction() -> str:
+    """Keep generated story content in the selected interface language."""
+    if get_language() == "ja":
+        return (
+            "\\n\\nLANGUAGE REQUIREMENT: Write all user-facing story content in natural, fluent Japanese. "
+            "This includes titles, settings, premises, character names and profiles, narration, "
+            "dialogue, choices, summaries, and recaps. Keep the required structured output fields "
+            "and schema unchanged. Do not switch to English unless the user explicitly asks."
+        )
+    return ""
 
 
 def theme_system_prompt() -> str:
@@ -13,7 +28,7 @@ def theme_system_prompt() -> str:
         " propose exactly one evocative story theme. Return one structured Theme"
         " using the provided output schema, not a list of alternatives or plain text."
         " Include a title, a 1-2 sentence setting, a 2-3 sentence premise,"
-        " and 3-5 keywords."
+        " and 3-5 keywords." + _language_instruction()
     )
 
 
@@ -28,7 +43,7 @@ def character_system_prompt(theme: Theme) -> str:
         f" For each character: name, backstory (one paragraph), personality"
         f" (one or two sentences), and a physical description vivid enough for"
         f" an illustrator to paint from — colors, build, notable features,"
-        f" signature clothing."
+        f" signature clothing." + _language_instruction()
     )
 
 
@@ -251,7 +266,7 @@ def beat_system_prompt(
         " beats can still be vivid (dialogue, small actions) but should"
         " not advance the headline plot."
         f"{style_reminder}"
-        f"{pacing_extra}"
+        f"{pacing_extra}" + _language_instruction()
     )
 
 
@@ -313,7 +328,7 @@ def blurb_system_prompt(
         f"Theme: {theme.title}\n"
         f"Setting: {theme.setting}\n"
         f"Premise: {theme.premise}\n\n"
-        f"Cast:\n{char_lines}"
+        f"Cast:\n{char_lines}" + _language_instruction()
     )
 
 
@@ -339,7 +354,7 @@ def adapt_backstory_system_prompt(theme: Theme) -> str:
         f"Premise: {theme.premise}\n\n"
         "Return a single paragraph of roughly 100 words that fits this world."
         " Keep the character's core motivations recognizable — what changes is"
-        " how they got here, not who they are."
+        " how they got here, not who they are." + _language_instruction()
     )
 
 
@@ -357,7 +372,7 @@ def story_outline_system_prompt() -> str:
         "actions, thoughts, feelings, dialogue, or choices. Preserve room for "
         "unexpected player decisions, detours, and emergent NPC actions. "
         "Do not force the story to end after the listed events; the story may "
-        "continue, change objectives, or conclude naturally based on play."
+        "continue, change objectives, or conclude naturally based on play." + _language_instruction()
     )
 
 
@@ -371,8 +386,8 @@ def summary_system_prompt() -> str:
         " situation — where the characters are and what is immediately"
         " happening; (4) open threads — unresolved questions, dangers, and"
         " promises; (5) established facts that must not be contradicted"
-        " later (injuries, items carried, revelations, deadlines). Do not"
-        " retell dialogue verbatim. Return { text: str }."
+        " later (injuries, items carried, revelations, deadlines). Do not
+        " retell dialogue verbatim. Return { text: str }." + _language_instruction()
     )
 
 
@@ -387,5 +402,5 @@ def recap_system_prompt() -> str:
         "- Emphasizes cliffhangers and unresolved threads\n"
         "- Uses dramatic, engaging tone (not dry summary)\n"
         "- Ends by setting up what comes next\n"
-        "Return { text: str }."
+        "Return { text: str }." + _language_instruction()
     )
