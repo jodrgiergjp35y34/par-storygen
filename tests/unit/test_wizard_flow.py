@@ -429,6 +429,33 @@ async def test_wizard_flow_generates_and_persists_flexible_outline(
 
 
 @pytest.mark.asyncio
+async def test_wizard_flow_persists_selected_player_character_id(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from storygen.core.models import Tone
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    flow = WizardFlow(
+        text_config=_TEXT_CONFIG,
+        image_config=_IMAGE_CONFIG,
+        theme_agent=FakeThemeAgent(),
+        character_agent_factory=lambda theme: FakeCharacterAgent(),
+        blurb_agent_factory=_fake_blurb_factory,
+        image_provider=FakeImageProvider(),
+    )
+    theme = await flow.propose_theme("")
+    chars = await flow.generate_characters(theme)
+    save = await flow.build_initial_save(
+        theme=theme,
+        tone=Tone(preset="serious", custom_descriptor=None),
+        narration_style="third_person",
+        characters=chars,
+        player_character_id=chars[0].id,
+    )
+    assert save.player_character_id == chars[0].id
+
+
+@pytest.mark.asyncio
 async def test_wizard_flow_accumulates_token_usage_into_save(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
