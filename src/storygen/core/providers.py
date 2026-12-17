@@ -169,6 +169,12 @@ IMAGE_PROVIDERS: dict[str, ProviderInfo] = {
         supports_reference_images=False,
         suggested_models=("glm-image",),
     ),
+    "comfyui": ProviderInfo(
+        id="comfyui", label="ComfyUI (local)", kind=frozenset({"image"}),
+        key_env_var=None, default_model="ComfyUI workflow",
+        default_base_url="http://127.0.0.1:8188", allows_loopback_base_url=True,
+        supports_reference_images=False, suggested_models=("ComfyUI workflow",),
+    ),
     "ollama": ProviderInfo(
         id="ollama",
         label="Ollama (local, macOS-only)",
