@@ -24,6 +24,7 @@ from textual.containers import Center, Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Static
 
+from storygen.i18n import tr
 from storygen.core.models import NodeId, StoryNode
 from storygen.storage import paths
 from storygen.storage.save import GameSave
@@ -169,7 +170,7 @@ class EndingsScreen(Screen[None]):
         """Mirror PlayScreen's header convention with an endings-specific subtitle."""
         self.title = self._save.theme.title
         n = len(self._save.endings_reached)
-        self.sub_title = f"Endings ({n} reached)"
+        self.sub_title = f"{tr('Endings')}（{n}件）"
 
     def action_focus_next_row(self) -> None:
         if not self._ending_ids:
