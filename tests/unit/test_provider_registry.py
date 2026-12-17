@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import get_args
 
 from storygen.core.providers import IMAGE_PROVIDERS, TEXT_PROVIDERS
+from storygen.images.comfyui_provider import ComfyUIImageProvider
 from storygen.images.gemini_provider import GeminiImageProvider
 from storygen.images.ollama_provider import OllamaImageProvider
 from storygen.images.openai_provider import OpenAIImageProvider
@@ -47,6 +48,7 @@ _IMAGE_PROVIDER_CLASSES: dict[str, type[object]] = {
     "gemini": GeminiImageProvider,
     "zai": ZaiImageProvider,
     "ollama": OllamaImageProvider,
+    "comfyui": ComfyUIImageProvider,
 }
 
 
@@ -65,6 +67,7 @@ _EXPECTED_IMAGE_PROVIDER_CHOICES: tuple[tuple[str, str], ...] = (
     ("Google Gemini (Nano Banana 2/Pro)", "gemini"),
     ("Z.AI GLM-image", "zai"),
     ("Ollama (local, macOS-only)", "ollama"),
+    ("ComfyUI (local)", "comfyui"),
 )
 
 
@@ -188,7 +191,7 @@ def test_ollama_loopback_policy_consistent() -> None:
     ENH-005 follow-up that wires this field into security.py.
     """
     for pid, info in TEXT_PROVIDERS.items():
-        assert info.allows_loopback_base_url == (pid == "ollama"), (
+        assert info.allows_loopback_base_url == (pid in {"ollama", "comfyui"}), (
             f"text {pid!r} loopback flag {info.allows_loopback_base_url} diverges from security.py"
         )
     for pid, info in IMAGE_PROVIDERS.items():
