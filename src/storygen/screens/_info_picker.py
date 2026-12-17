@@ -47,7 +47,7 @@ class InfoPickerModal(Screen[str | None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("escape", "cancel", tr(tr("Cancel"))),
+        ("escape", "cancel", tr("Cancel")),
         ("p", "pick_portraits", "Portraits"),
         ("g", "pick_graph", "Graph"),
         ("e", "pick_endings", "Endings"),
@@ -70,7 +70,7 @@ class InfoPickerModal(Screen[str | None]):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="info-box"):
-            yield Static(tr(tr("Info")), id="info-title")
+            yield Static(tr("Info"), id="info-title")
             with Vertical(id="info-options"):
                 yield Button(
                     tr("Portraits") + "       [p]", id="btn-portraits", disabled=not self._can_portraits
@@ -85,7 +85,7 @@ class InfoPickerModal(Screen[str | None]):
                     disabled=not self._can_relationships,
                 )
             with Vertical(id="info-cancel"):
-                yield Button(tr(tr("Cancel")), id="btn-cancel")
+                yield Button(tr("Cancel"), id="btn-cancel")
         yield Footer()
 
     def _pick(self, action: str) -> None:
