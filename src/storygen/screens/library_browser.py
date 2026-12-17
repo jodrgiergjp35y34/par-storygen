@@ -141,7 +141,7 @@ class _ImportModeModal(Screen[str | None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("escape", "cancel", "Cancel"),
+        ("escape", "cancel", tr("Cancel")),
     ]
 
     def __init__(self, character_name: str) -> None:
@@ -152,19 +152,19 @@ class _ImportModeModal(Screen[str | None]):
         with Vertical(id="mode-box"):
             yield Static(f"Import '{self._character_name}'", id="mode-title")
             yield Button(
-                "Keep as-is",
+                tr("Keep as-is"),
                 id="mode-keep",
                 classes="mode-option",
                 variant="primary",
             )
             yield Button(
-                "Adapt backstory to new theme (LLM)",
+                tr("Adapt backstory to new theme (LLM)"),
                 id="mode-adapt",
                 classes="mode-option",
             )
             yield Static(
-                "Rewrites backstory to fit the new story's theme, keeping"
-                " name/personality/looks intact.",
+                tr("Rewrites backstory to fit the new story's theme, keeping")
+                tr(" name/personality/looks intact."),
                 id="mode-adapt-note",
             )
             yield Button(tr("Cancel"), id="mode-cancel")
@@ -231,7 +231,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("escape", "cancel", "Cancel"),
+        ("escape", "cancel", tr("Cancel")),
         ("n", "create_character", "New Char"),
         ("s", "toggle_sort", "Sort"),
         ("t", "import_from_story", "Import Story"),
@@ -616,17 +616,17 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
         if self._browse:
             btn_row = Horizontal(classes="library-buttons")
             self._scroll.mount(btn_row)
-            btn_row.mount(Button("New Character", id="btn-catalog-new", variant="primary"))
-            btn_row.mount(Button("Import from Story", id="btn-catalog-import-story"))
+            btn_row.mount(Button(tr("New Character"), id="btn-catalog-new", variant="primary"))
+            btn_row.mount(Button(tr("Import from Story"), id="btn-catalog-import-story"))
         if self._creating:
             creating_row = Horizontal(classes="library-row")
             self._scroll.mount(creating_row)
-            creating_row.mount(Static("⏳ Creating new character…", classes="library-name"))
+            creating_row.mount(Static("⏳ " + tr("Creating new character…"), classes="library-name"))
         if not entries and not self._creating:
             self._scroll.mount(
                 Center(
                     Static(
-                        "No characters in catalog yet.",
+                        tr("No characters in catalog yet."),
                         id="library-empty",
                     )
                 )
@@ -654,26 +654,26 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
             meta.mount(Static("(portrait missing)", classes="library-source"))
         photo_buttons = Horizontal(classes="library-buttons")
         meta.mount(photo_buttons)
-        full_res_btn = Button("Full Res", id=f"fullres-{entry.id}")
+        full_res_btn = Button(tr("Full Res"), id=f"fullres-{entry.id}")
         full_res_btn.disabled = missing
         photo_buttons.mount(full_res_btn)
-        regen_btn = Button("Regenerate", id=f"regen-{entry.id}")
+        regen_btn = Button(tr("Regenerate"), id=f"regen-{entry.id}")
         regen_btn.disabled = self._image_provider is None or bool(self._regen_busy)
         photo_buttons.mount(regen_btn)
-        ref_label = "Change Ref" if entry.reference_image_path else "Ref Image"
+        ref_label = tr("Change Ref") if entry.reference_image_path else tr("Ref Image")
         ref_btn = Button(ref_label, id=f"ref-{entry.id}")
         ref_btn.disabled = self._image_provider is None
         photo_buttons.mount(ref_btn)
         if entry.reference_image_path is not None:
-            photo_buttons.mount(Button("Rm Ref", id=f"rm-ref-{entry.id}"))
+            photo_buttons.mount(Button(tr("Rm Ref"), id=f"rm-ref-{entry.id}"))
         action_buttons = Horizontal(classes="library-buttons")
         meta.mount(action_buttons)
         if not self._browse:
-            import_btn = Button("Import", id=f"import-{entry.id}")
+            import_btn = Button(tr("Import"), id=f"import-{entry.id}")
             import_btn.disabled = missing
             action_buttons.mount(import_btn)
-        action_buttons.mount(Button("Edit", id=f"edit-{entry.id}"))
-        action_buttons.mount(Button("Delete", id=f"delete-{entry.id}", variant="error"))
+        action_buttons.mount(Button(tr("Edit"), id=f"edit-{entry.id}"))
+        action_buttons.mount(Button(tr("Delete"), id=f"delete-{entry.id}", variant="error"))
 
     def _render_thumb(self, entry: LibraryCharacter) -> Static:
         return render_image_thumbnail(
