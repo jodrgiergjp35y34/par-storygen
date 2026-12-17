@@ -88,8 +88,12 @@ Discussions = "https://github.com/paulrobello/par-storygen/discussions"
 [project.scripts]
 storygen = "storygen.main:app"
 storygen-api = "storygen_api.main:cli"
+storygen-desktop = "storygen.desktop:main"
 
 [project.optional-dependencies]
+desktop = [
+    "PySide6>=6.9.0,<7",
+]
 api = [
     "fastapi>=0.165.0",
     "uvicorn[standard]>=0.54.0",
