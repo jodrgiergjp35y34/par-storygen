@@ -298,7 +298,7 @@ class SettingsScreen(Screen[None]):
         )
         self._ref_warning = Static(
             tr("[!] Selected provider(s) don't support reference images. ")
-            tr("Character visual consistency will degrade across scenes."),
+            + tr("Character visual consistency will degrade across scenes."),
             id="image-ref-warning",
         )
         self._ref_warning.display = False
