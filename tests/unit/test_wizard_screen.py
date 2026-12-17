@@ -648,3 +648,34 @@ async def test_advance_without_imports_passes_none(
                 break
         assert cast(WizardStep, screen.current_step) == WizardStep.CONFIRM
         assert stub.captured_imported == []
+
+
+@pytest.mark.asyncio
+async def test_player_character_picker_only_appears_on_confirm_step(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    app = _Harness()
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        screen = app.screen
+        assert isinstance(screen, WizardScreen)
+        picker = screen.query_one("#wizard-player-character", Select)
+        assert not picker.display
+
+        screen._characters = [
+            Character(
+                id="hero",
+                name="Hero",
+                backstory="The protagonist.",
+                personality="Brave.",
+                physical_description="A traveler.",
+                introduced_at_node_id="root",
+            )
+        ]
+        picker.set_options([("Hero", "hero")])
+        screen.current_step = WizardStep.CONFIRM
+        await pilot.pause()
+
+        assert picker.display
+        assert picker.value is Select.BLANK
