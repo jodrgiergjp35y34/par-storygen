@@ -427,7 +427,7 @@ class BeatPipeline:
         added: list[Character] = []
         for new_char in beat.new_characters:
             if new_char.id in known_ids:
-                logger.warning(
+                _logger.warning(
                     "Ignoring duplicate character id %r returned by beat agent",
                     new_char.id,
                 )
