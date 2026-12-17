@@ -463,7 +463,7 @@ class PlayScreen(Screen[None]):
             return
         self._story.reset()
         self._story.set_renderable(
-            Text(f"You chose: {choice.text}\nGenerating next beat…", style="dim")
+            Text(f"{tr('You chose:')} {choice.text}\n{tr('Generating next beat…')}", style="dim")
         )
         # Hide the previous beat's choices and image while the new beat streams
         # in; _render_current() at the end repopulates them from the new node.
