@@ -242,6 +242,7 @@ class WizardFlow:
         tone: Tone,
         narration_style: NarrationStyle,
         characters: list[Character],
+        player_character_id: str | None = None,
         art_style: str = app_state.DEFAULT_ART_STYLE,
         target_major_beats: int = app_state.DEFAULT_TARGET_MAJOR_BEATS,
         reader_level: str = app_state.DEFAULT_READER_LEVEL,
@@ -259,6 +260,7 @@ class WizardFlow:
             tone: Tone of voice for the story.
             narration_style: Narration POV.
             characters: Initial cast.
+            player_character_id: ID of the player-controlled protagonist, if selected.
             art_style: Visual style guidance applied to portrait + scene prompts.
             on_progress: Optional callback fired before each portrait generation,
                 useful for surfacing per-character progress in the UI.
@@ -277,6 +279,8 @@ class WizardFlow:
         """
         game_id = UUID(self._game_id)
         paths.ensure_game_dirs(str(game_id))
+        if player_character_id is not None and player_character_id not in {c.id for c in characters}:
+            raise ValueError(f"player_character_id {player_character_id!r} is not in the initial cast")
 
         art_on = app_state.art_enabled()
         import_map = library_import_ids or {}
@@ -439,6 +443,7 @@ class WizardFlow:
                 character_prompt=character_prompt,
             ),
             characters=enriched,
+            player_character_id=player_character_id,
             story_outline=story_outline,
             nodes={"root": root},
             root_node_id="root",
