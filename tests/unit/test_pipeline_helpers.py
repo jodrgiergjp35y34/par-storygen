@@ -281,6 +281,23 @@ def test_total_beat_count_never_forces_an_ending() -> None:
 # --- _build_beat_prompt with relationships ---
 
 
+def test_build_beat_prompt_includes_flexible_story_outline() -> None:
+    from storygen.core.models import StoryOutline
+
+    root = _node("root", None, narration="Start.")
+    save = _empty_save({"root": root})
+    save.story_outline = StoryOutline(
+        summary="A courier uncovers a hidden city.",
+        major_events=["Find the old map"],
+        possible_directions=["Seek help from the guild"],
+        open_threads=["Who sent the map?"],
+    )
+    prompt = _build_beat_prompt(save, "root", "leave town")
+    assert "FLEXIBLE STORY OUTLINE" in prompt
+    assert "Find the old map" in prompt
+    assert "not a script" in prompt
+
+
 def test_build_beat_prompt_includes_relationships_section() -> None:
     """When save has relationships, _build_beat_prompt includes a RELATIONSHIPS section."""
     from storygen.core.models import Character, Relationship, RelationshipType
