@@ -50,7 +50,7 @@ from storygen.screens.controllers.wizard_summary import build_confirm_summary
 from storygen.screens.library_browser import CharacterCatalogScreen, LibraryPick
 from storygen.storage import app_state, paths
 from storygen.storage.library import LibraryCharacter, library_portrait_path
-from storygen.i18n import tr
+from storygen.i18n import get_language, tr
 from storygen.storage.save import (
     GameSave,
     NarrationStyle,
@@ -577,47 +577,63 @@ class WizardScreen(Screen[None]):
             # narrow every element to the subset that has a `display` attribute.
             widget.display = False  # pyright: ignore[reportAttributeAccessIssue]
 
+        ja = get_language() == "ja"
         if self.current_step == WizardStep.THEME:
-            self._hint.update(tr(tr("Describe your story setting, or leave blank for a surprise.")))
+            self._hint.update(
+                "物語の舞台や設定を入力してください。空欄ならおまかせで生成します。"
+                if ja else "Describe your story setting, or leave blank for a surprise."
+            )
             self._theme_area.display = True
             self._preset_button.display = True
             self._theme_area.focus()
         elif self.current_step == WizardStep.TONE:
-            self._hint.update(tr(tr("Pick a tone preset. Choose Custom to enter your own descriptor.")))
+            self._hint.update(
+                "物語の雰囲気を選んでください。「カスタム」なら独自に指定できます。"
+                if ja else "Pick a tone preset. Choose Custom to enter your own descriptor."
+            )
             self._tone_select.display = True
             self._tone_descriptor.display = cast(str, self._tone_select.value) == "custom"
         elif self.current_step == WizardStep.STYLE:
-            self._hint.update(tr(tr("Choose narration style.")))
+            self._hint.update("語り方を選んでください。" if ja else "Choose narration style.")
             self._style_select.display = True
         elif self.current_step == WizardStep.ART_STYLE:
             self._hint.update(
-                tr(tr("Describe the visual style for illustrations (applied to portraits"))
-                tr(" and scene images).")
+                "イラストの画風を指定してください（立ち絵と場面画像に適用されます）。"
+                if ja else
+                "Describe the visual style for illustrations (applied to portraits and scene images)."
             )
             self._art_style_input.display = True
             self._art_style_input.focus()
         elif self.current_step == WizardStep.LENGTH:
-            self._hint.update(
-                tr("Approximate story length in major beats — guides pacing toward")
-                f" an ending. Default {app_state.DEFAULT_TARGET_MAJOR_BEATS};"
-                f" clamped to {app_state.MIN_TARGET_MAJOR_BEATS}-"
-                f"{app_state.MAX_TARGET_MAJOR_BEATS}."
-            )
+            if ja:
+                self._hint.update(
+                    f"物語の長さを主要場面数で指定します。初期値 {app_state.DEFAULT_TARGET_MAJOR_BEATS}。"
+                    f"設定可能範囲：{app_state.MIN_TARGET_MAJOR_BEATS}〜{app_state.MAX_TARGET_MAJOR_BEATS}。"
+                )
+            else:
+                self._hint.update(
+                    "Approximate story length in major beats — guides pacing toward"
+                    f" an ending. Default {app_state.DEFAULT_TARGET_MAJOR_BEATS};"
+                    f" clamped to {app_state.MIN_TARGET_MAJOR_BEATS}-"
+                    f"{app_state.MAX_TARGET_MAJOR_BEATS}."
+                )
             self._length_input.display = True
             self._length_input.focus()
             self._pacing_input.display = True
         elif self.current_step == WizardStep.READER_LEVEL:
             self._hint.update(
-                tr(tr("Select the target reader age range. This adjusts vocabulary,"))
-                tr(" sentence complexity, and thematic depth.")
+                "対象とする読者の年齢層を選んでください。語彙・文章の複雑さ・テーマの深さが調整されます。"
+                if ja else
+                "Select the target reader age range. This adjusts vocabulary, sentence complexity, and thematic depth."
             )
             self._reader_level_select.display = True
         elif self.current_step == WizardStep.CHARACTERS:
             self._hint.update(
-                "Describe characters you want (names, traits, count, etc.)"
-                " or leave blank to let the LLM invent them.\n"
-                "Press [b]Ctrl+L[/] to import from your character library"
-                " or [b]Ctrl+I[/] to import a reference image."
+                "登場させたいキャラクター（名前、特徴、人数など）を入力してください。空欄ならAIが考えます。\\n"
+                "[b]Ctrl+L[/]でキャラクターライブラリから、[b]Ctrl+I[/]で参考画像から追加できます。"
+                if ja else
+                "Describe characters you want (names, traits, count, etc.) or leave blank to let the LLM invent them.\\n"
+                "Press [b]Ctrl+L[/] to import from your character library or [b]Ctrl+I[/] to import a reference image."
             )
             self._char_area.display = True
             self._library_button.display = True
@@ -626,8 +642,9 @@ class WizardScreen(Screen[None]):
             self._refresh_cast_list()
         elif self.current_step == WizardStep.CONFIRM:
             self._hint.update(
-                tr(tr("Choose which character you control. The AI will not decide this"))
-                " character's unchosen actions, dialogue, or private thoughts."
+                "あなたが操作するキャラクターを選んでください。AIが選択していない行動・発言・内心を勝手に決めることはありません。"
+                if ja else
+                "Choose which character you control. The AI will not decide this character's unchosen actions, dialogue, or private thoughts."
             )
             self._player_character_select.display = True
             self._render_confirm_summary()
