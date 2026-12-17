@@ -315,6 +315,24 @@ def adapt_backstory_system_prompt(theme: Theme) -> str:
     )
 
 
+def story_outline_system_prompt() -> str:
+    """Return guidance for a flexible, non-binding story outline."""
+    return (
+        "You are a narrative planner. Create a flexible high-level outline "
+        "for a branching interactive story from the supplied world, cast, "
+        "and player preferences. Return a StoryOutline with: a concise "
+        "overall summary; 4-8 major_events as possible milestones; "
+        "2-5 possible_directions that could result from different choices; "
+        "and 2-5 open_threads involving unresolved questions, places, or "
+        "relationships. Treat every event and direction as a possibility, "
+        "not a fixed sequence or requirement. Do not decide the protagonist's "
+        "actions, thoughts, feelings, dialogue, or choices. Preserve room for "
+        "unexpected player decisions, detours, and emergent NPC actions. "
+        "Do not force the story to end after the listed events; the story may "
+        "continue, change objectives, or conclude naturally based on play."
+    )
+
+
 def summary_system_prompt() -> str:
     """Return the system prompt for the summary agent."""
     return (
