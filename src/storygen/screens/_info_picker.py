@@ -48,10 +48,10 @@ class InfoPickerModal(Screen[str | None]):
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
         ("escape", "cancel", tr("Cancel")),
-        ("p", "pick_portraits", "Portraits"),
-        ("g", "pick_graph", "Graph"),
-        ("e", "pick_endings", "Endings"),
-        ("r", "pick_relationships", "Relationships"),
+        ("p", "pick_portraits", tr("Portraits")),
+        ("g", "pick_graph", tr("Graph")),
+        ("e", "pick_endings", tr("Endings")),
+        ("r", "pick_relationships", tr("Relationships")),
     ]
 
     def __init__(
