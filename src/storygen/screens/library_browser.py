@@ -164,7 +164,7 @@ class _ImportModeModal(Screen[str | None]):
             )
             yield Static(
                 tr("Rewrites backstory to fit the new story's theme, keeping")
-                tr(" name/personality/looks intact."),
+                + tr(" name/personality/looks intact."),
                 id="mode-adapt-note",
             )
             yield Button(tr("Cancel"), id="mode-cancel")
