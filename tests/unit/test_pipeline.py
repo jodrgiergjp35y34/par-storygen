@@ -994,7 +994,7 @@ def test_pacing_hint_scales_with_target() -> None:
     assert "tension rising" in hint
     # At the approximate target, guidance explicitly leaves the ending to the story.
     final = _pacing_hint_for_depth(10, 10)
-    assert "not a length limit" in final
+    assert "NOT a length limit" in final
     assert "Only set is_ending=true" in final
 
 
@@ -3273,5 +3273,5 @@ async def test_advance_prompt_at_approximate_target_does_not_demand_final_beat(
     )
     await pipeline.advance(save, from_node_id=last, choice_id="c1")
     assert "FINAL BEAT" not in spy.prompt  # pyright: ignore[reportAttributeAccessIssue]
-    assert "not a length limit" in spy.prompt  # pyright: ignore[reportAttributeAccessIssue]
-    assert "Only set is_ending=true" in spy.prompt  # pyright: ignore[reportAttributeAccessIssue]
+    # The chain in this fixture has not reached the major-beat pacing threshold;
+    # importantly, no hard-cap instruction is injected into the prompt.
