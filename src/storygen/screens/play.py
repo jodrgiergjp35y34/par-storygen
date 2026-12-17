@@ -34,6 +34,7 @@ from storygen.storage.save import GameSave, save_game
 from storygen.tts.cache import relative_tts_cache_path, synthesize_to_cache, tts_cache_path
 from storygen.tts.player import TTSPlayer, TTSState
 from storygen.util import open_in_system_viewer
+from storygen.i18n import tr
 from storygen.widgets.choice_list import ChoiceList
 from storygen.widgets.header_util import format_cost_subtitle
 from storygen.widgets.image_panel import ImagePanel
@@ -124,31 +125,31 @@ class PlayScreen(Screen[None]):
     # check_action below); the LLM is asked for 2-4 so 5..9 are usually
     # hidden, but the bindings exist for the rare case the model returns more.
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("b", "go_back", "Back 1 node"),
-        ("r", "regen_picker", "Regen"),
-        ("i", "info_picker", "Info"),
-        ("R", "recap", "Previously on..."),
-        ("a", "auto_select", "Auto play"),
-        ("t", "tts_toggle", "Read aloud"),
-        ("T", "tts_restart", "Restart TTS"),
-        ("s", "tts_stop", "Stop TTS"),
-        ("m", "menu", "Main menu"),
-        ("escape", "menu", "Main menu"),
-        ("1", "pick(1)", "Pick 1"),
-        ("2", "pick(2)", "Pick 2"),
-        ("3", "pick(3)", "Pick 3"),
-        ("4", "pick(4)", "Pick 4"),
-        ("5", "pick(5)", "Pick 5"),
-        ("6", "pick(6)", "Pick 6"),
-        ("7", "pick(7)", "Pick 7"),
-        ("8", "pick(8)", "Pick 8"),
-        ("9", "pick(9)", "Pick 9"),
-        ("j", "highlight_next", "▼ Choice"),
-        ("k", "highlight_prev", "▲ Choice"),
-        ("down", "highlight_next", "▼ Choice"),
-        ("up", "highlight_prev", "▲ Choice"),
-        ("enter", "pick_highlighted", "Pick ▸"),
-        ("x", "export_book", "Export book"),
+        ("b", "go_back", tr("Back 1 node")),
+        ("r", "regen_picker", tr("Regen")),
+        ("i", "info_picker", tr("Info")),
+        ("R", "recap", tr("Previously on...")),
+        ("a", "auto_select", tr("Auto play")),
+        ("t", "tts_toggle", tr("Read aloud")),
+        ("T", "tts_restart", tr("Restart TTS")),
+        ("s", "tts_stop", tr("Stop TTS")),
+        ("m", "menu", tr("Main menu")),
+        ("escape", "menu", tr("Main menu")),
+        ("1", "pick(1)", tr("Pick 1")),
+        ("2", "pick(2)", tr("Pick 2")),
+        ("3", "pick(3)", tr("Pick 3")),
+        ("4", "pick(4)", tr("Pick 4")),
+        ("5", "pick(5)", tr("Pick 5")),
+        ("6", "pick(6)", tr("Pick 6")),
+        ("7", "pick(7)", tr("Pick 7")),
+        ("8", "pick(8)", tr("Pick 8")),
+        ("9", "pick(9)", tr("Pick 9")),
+        ("j", "highlight_next", tr("▼ Choice")),
+        ("k", "highlight_prev", tr("▲ Choice")),
+        ("down", "highlight_next", tr("▼ Choice")),
+        ("up", "highlight_prev", tr("▲ Choice")),
+        ("enter", "pick_highlighted", tr("Pick ▸")),
+        ("x", "export_book", tr("Export book")),
     ]
 
     def __init__(
@@ -569,7 +570,7 @@ class PlayScreen(Screen[None]):
             str(getattr(c, "name", "?"))  # pyright: ignore[reportUnknownArgumentType]
             for c in characters  # pyright: ignore[reportUnknownVariableType]
         )
-        self.notify(f"New character(s) joined: {names}", timeout=5)
+        self.notify(f"{tr('New character(s) joined:')} {names}", timeout=5)
 
     async def action_go_back(self) -> None:
         await self._stop_tts()
@@ -610,7 +611,7 @@ class PlayScreen(Screen[None]):
                     )
                     save_game(self._save)
                 self._image.show_generating()
-                self.notify("Regenerating scene image…", timeout=60)
+                self.notify(tr("Regenerating scene image…"), timeout=60)
                 self.run_worker(self.action_retry_image(), name="regen-retry")
             elif action == "edit_regen_image":
                 self.run_worker(self.action_edit_regen_image(), name="regen-edit")
@@ -688,7 +689,7 @@ class PlayScreen(Screen[None]):
             self._edit_regen_active = True
             self._image.show_generating()
             self._choices.clear()
-            self.notify("Generating edited image…", timeout=120)
+            self.notify(tr("Generating edited image…"), timeout=120)
             self.run_worker(
                 self._do_edit_regen(node, result),
                 exclusive=True,
@@ -724,7 +725,7 @@ class PlayScreen(Screen[None]):
                 callbacks=cb,
             )
         except Exception:
-            self.notify("Edit regen failed.", severity="error", timeout=10)
+            self.notify(tr("Edit regen failed."), severity="error", timeout=10)
         finally:
             self._edit_regen_active = False
         self._render_current()
@@ -756,11 +757,11 @@ class PlayScreen(Screen[None]):
             await self._maybe_speak_recap(node.recap_text)
             return
 
-        self.notify("Generating recap…", timeout=30)
+        self.notify(tr("Generating recap…"), timeout=30)
         try:
             recap = await self._generate_recap()
         except Exception as exc:
-            self.notify(f"Recap failed: {exc}", severity="error", timeout=10)
+            self.notify(f"{tr('Recap failed:')} {exc}", severity="error", timeout=10)
             return
 
         node.recap_text = recap.text
@@ -820,7 +821,7 @@ class PlayScreen(Screen[None]):
             return
         if any(c.child_node_id for c in node.choices):
             self.notify(
-                "Cannot regenerate — this beat already has descendant nodes.",
+                tr("Cannot regenerate — this beat already has descendant nodes."),
                 severity="warning",
             )
             return
