@@ -511,3 +511,15 @@ def test_beat_system_prompt_only_ends_when_no_meaningful_next_action_remains() -
     )
     assert "there is no meaningful next action the player" in prompt
     assert "only an actual ending may use choices=[]" in prompt
+
+
+def test_beat_system_prompt_allows_grounded_npc_to_npc_developments() -> None:
+    prompt = beat_system_prompt(
+        theme=Theme(title="t", setting="s", premise="p", keywords=[]),
+        tone=Tone(preset="serious"),
+        narration_style="third_person",
+    )
+    assert "between two NPCs even when the protagonist" in prompt
+    assert "Do not simulate unseen off-screen events" in prompt
+    assert "Keep the relationship update and relevant NPC memories consistent" in prompt
+    assert "preserve who was present and who was informed" in prompt
