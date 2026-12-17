@@ -20,6 +20,7 @@ from storygen.core.models import (
     ImageProviderConfig,
     StoredChoice,
     StoryNode,
+    StoryOutline,
     TextProviderConfig,
     Theme,
     Tone,
@@ -79,6 +80,7 @@ class WizardFlow:
         blurb_agent_factory: Callable[[Theme, list[Character], NarrationStyle], _AgentLike],
         image_provider: object,
         adapt_agent_factory: Callable[[Theme], _AgentLike] | None = None,
+        outline_agent_factory: Callable[[Theme, list[Character], Tone, int], _AgentLike] | None = None,
     ) -> None:
         self._text_config = text_config
         self._image_config = image_config
@@ -96,6 +98,7 @@ class WizardFlow:
         # constructing an adapter; callers that invoke adapt_library_character
         # MUST provide one or the call raises RuntimeError.
         self._adapt_agent_factory = adapt_agent_factory
+        self._outline_agent_factory = outline_agent_factory
         self._image_provider = image_provider
         self._usage_totals = UsageTotals()
         # Pre-generate the game ID so wizard-stage LLM exchanges can be
@@ -374,6 +377,25 @@ class WizardFlow:
                 )
             )
 
+        story_outline: StoryOutline | None = None
+        if self._outline_agent_factory is not None:
+            if on_progress is not None:
+                on_progress("Planning the flexible story arc…")
+            outline_agent = self._outline_agent_factory(theme, enriched, tone, target_major_beats)
+            outline_prompt = (
+                f"THEME: {theme.title}\nSETTING: {theme.setting}\nPREMISE: {theme.premise}\n"
+                f"TONE: {tone.preset} {tone.custom_descriptor or ''}\n"
+                f"TARGET MAJOR BEATS (approximate only): {target_major_beats}\n"
+                "CAST:\n" + "\n".join(
+                    f"- {char.name}: {char.personality}. Background: {char.backstory}"
+                    for char in enriched
+                ) + "\n\nCreate the flexible story outline for this game."
+            )
+            outline_result = await outline_agent.run(outline_prompt)
+            self._record_result_usage(outline_result)
+            self._dump_llm("story-outline", outline_result)
+            story_outline = cast(StoryOutline, outline_result.output)
+
         if on_progress is not None:
             on_progress("Writing back-cover blurb…")
         blurb_agent = self._blurb_agent_factory(theme, enriched, narration_style)
@@ -417,6 +439,7 @@ class WizardFlow:
                 character_prompt=character_prompt,
             ),
             characters=enriched,
+            story_outline=story_outline,
             nodes={"root": root},
             root_node_id="root",
             current_node_id="root",
