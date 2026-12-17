@@ -24,6 +24,7 @@ from storygen.core.models import (
     ReaderLevel,
     Relationship,
     StoryNode,
+    StoryOutline,
     TextProviderConfig,
     Theme,
     Tone,
@@ -136,6 +137,7 @@ class GameSave(BaseModel):
     character_image_config: ImageProviderConfig = Field(default_factory=ImageProviderConfig)
     characters: list[Character]
     relationships: list[Relationship] = Field(default_factory=list[Relationship])
+    story_outline: StoryOutline | None = None
     nodes: dict[NodeId, StoryNode]
     root_node_id: NodeId
     current_node_id: NodeId
