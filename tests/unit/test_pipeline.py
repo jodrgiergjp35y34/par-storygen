@@ -992,9 +992,10 @@ def test_pacing_hint_scales_with_target() -> None:
     # depth=5, target=10: > 30% (3), ≤ 60% (6) → tension rising.
     hint = _pacing_hint_for_depth(5, 10)
     assert "tension rising" in hint
-    # depth=10, target=10: > 90% (9) → resolve-now prod.
+    # At the approximate target, guidance explicitly leaves the ending to the story.
     final = _pacing_hint_for_depth(10, 10)
-    assert "resolving the central conflict" in final
+    assert "not a length limit" in final
+    assert "Only set is_ending=true" in final
 
 
 @pytest.mark.asyncio
@@ -2506,7 +2507,9 @@ async def test_pipeline_ignores_duplicate_character_ids_without_overwriting_prof
     assert len(newcomers) == 1
     assert newcomers[0].name == "Mira"
     assert notified == [["newcomer"]]
-    assert illustrated == [["newcomer"]]
+    # Illustration planning receives the complete, deduplicated cast so it
+    # can keep existing characters visually consistent in the new scene.
+    assert illustrated == [["hero", "newcomer"]]
 
 
 @pytest.mark.asyncio
@@ -3182,10 +3185,10 @@ def _quiet_illustration_agent() -> FakeIllustrationAgent:
 
 
 @pytest.mark.asyncio
-async def test_advance_forces_ending_at_hard_cap(
+async def test_advance_does_not_force_ending_at_former_hard_cap(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Past the hard cap a non-ending model beat is committed as the ending."""
+    """The approximate target never overrides a non-ending model beat."""
     save = _bootstrap_save(tmp_path, monkeypatch)
     save.target_major_beats = 5  # moderate -> hard cap = 25 total beats
     last = _extend_chain(save, 25)
@@ -3206,19 +3209,19 @@ async def test_advance_forces_ending_at_hard_cap(
         callbacks=PipelineCallbacks(),
     )
     node = await pipeline.advance(save, from_node_id=last, choice_id="c1")
-    assert node.is_ending is True
-    assert node.choices == []
-    # The forced ending is durable: replaying the same choice is a cache hit.
+    assert node.is_ending is False
+    assert [c.id for c in node.choices] == ["more"]
+    # The continuing branch is durable and replayed as a cache hit.
     replay = await pipeline.advance(save, from_node_id=last, choice_id="c1")
     assert replay.id == node.id
-    assert replay.is_ending is True
+    assert replay.is_ending is False
 
 
 @pytest.mark.asyncio
 async def test_advance_does_not_force_ending_below_hard_cap(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """One beat short of the cap the model's non-ending beat stands."""
+    """The model's non-ending beat stands even near the approximate target."""
     save = _bootstrap_save(tmp_path, monkeypatch)
     save.target_major_beats = 5
     last = _extend_chain(save, 24)
@@ -3244,10 +3247,10 @@ async def test_advance_does_not_force_ending_below_hard_cap(
 
 
 @pytest.mark.asyncio
-async def test_advance_prompt_at_hard_cap_demands_final_beat(
+async def test_advance_prompt_at_approximate_target_does_not_demand_final_beat(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """The beat prompt sent to the model at the cap orders a final beat."""
+    """The beat prompt treats the target as guidance, not a forced ending."""
 
     class PromptSpy(FakeBeatAgent):
         async def run(self, prompt: str, on_narration_delta: Any, raw_sink: Any = None) -> StoryBeat:
@@ -3269,5 +3272,6 @@ async def test_advance_prompt_at_hard_cap_demands_final_beat(
         callbacks=PipelineCallbacks(),
     )
     await pipeline.advance(save, from_node_id=last, choice_id="c1")
-    assert "FINAL BEAT" in spy.prompt  # pyright: ignore[reportAttributeAccessIssue]
-    assert "is_ending=true" in spy.prompt  # pyright: ignore[reportAttributeAccessIssue]
+    assert "FINAL BEAT" not in spy.prompt  # pyright: ignore[reportAttributeAccessIssue]
+    assert "not a length limit" in spy.prompt  # pyright: ignore[reportAttributeAccessIssue]
+    assert "Only set is_ending=true" in spy.prompt  # pyright: ignore[reportAttributeAccessIssue]
