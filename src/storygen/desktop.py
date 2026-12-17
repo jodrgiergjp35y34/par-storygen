@@ -238,7 +238,7 @@ class DesktopWindow(QMainWindow):
         info = QVBoxLayout()
         info.setContentsMargins(8, 12, 12, 12)
         info.addWidget(self.eyebrow("NEW GAME"))
-        hero_title = QLabel("次の冒険を\\nはじめよう")
+        hero_title = QLabel("次の冒険を\nはじめよう")
         hero_title.setObjectName("heading")
         hero_title.setStyleSheet("font-size: 27px;")
         info.addWidget(hero_title)
