@@ -145,7 +145,7 @@ class EndingsScreen(Screen[None]):
         yield Header(show_clock=False)
         if not self._save.endings_reached:
             yield Center(
-                Static("No endings reached yet.", id="endings-empty"),
+                Static(tr("No endings reached yet."), id="endings-empty"),
             )
         else:
             with VerticalScroll(id="endings-body"):
@@ -205,7 +205,7 @@ class EndingsScreen(Screen[None]):
             _build_breadcrumb(self._save, node.id),
             classes="ending-breadcrumb",
         )
-        jump_btn = Button("Jump", id=f"jump-{node.id}", variant="primary")
+        jump_btn = Button(tr("Jump"), id=f"jump-{node.id}", variant="primary")
         meta = Vertical(narration, breadcrumb, jump_btn, classes="ending-meta")
         return Horizontal(thumb, meta, classes="ending-card")
 
@@ -219,7 +219,7 @@ class EndingsScreen(Screen[None]):
             paths.game_dir(str(self._save.id)) / node.image_path,
             size=(60, 30),
             css_class="ending-thumb",
-            placeholder="(unavailable)",
+            placeholder=tr("(unavailable)"),
         )
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
