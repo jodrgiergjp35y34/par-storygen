@@ -32,7 +32,7 @@ from storygen.core.models import (
 from storygen.storage import paths
 from storygen.storage.app_state import DEFAULT_ART_STYLE, DEFAULT_TARGET_MAJOR_BEATS
 
-SAVE_VERSION: int = 4
+SAVE_VERSION: int = 5
 
 _logger = logging.getLogger(__name__)
 
@@ -136,6 +136,9 @@ class GameSave(BaseModel):
     image_config: ImageProviderConfig
     character_image_config: ImageProviderConfig = Field(default_factory=ImageProviderConfig)
     characters: list[Character]
+    # Explicit identity of the player-controlled protagonist; None for legacy saves
+    # or stories whose protagonist has not yet been selected.
+    player_character_id: str | None = None
     relationships: list[Relationship] = Field(default_factory=list[Relationship])
     story_outline: StoryOutline | None = None
     nodes: dict[NodeId, StoryNode]
@@ -186,6 +189,8 @@ def _migrate(data: dict[str, Any], *, from_version: int) -> dict[str, Any]:
     if from_version < 4:
         for char in data.get("characters", []):
             char.setdefault("backstory_summary", None)
+    if from_version < 5:
+        data.setdefault("player_character_id", None)
     return data
 
 
