@@ -21,7 +21,7 @@ from textual.strip import Strip
 from textual.widgets import Footer, Header, Static, Tree
 from textual.widgets.tree import TreeNode
 
-from storygen.i18n import tr
+from storygen.i18n import get_language, tr
 from storygen.core.models import NodeId, StoryNode
 from storygen.screens._confirm_modal import ConfirmModal
 from storygen.screens.replay import ReplayScreen
@@ -230,9 +230,9 @@ class GraphScreen(Screen[None]):
     )
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("r", "replay", "Replay"),
-        ("p", "prune", "Prune"),
-        ("escape", "app.pop_screen", "Back"),
+        ("r", "replay", tr("Replay")),
+        ("p", "prune", tr("Prune")),
+        ("escape", "app.pop_screen", tr("Back")),
     ]
 
     def __init__(
@@ -269,7 +269,14 @@ class GraphScreen(Screen[None]):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
         with VerticalScroll(id="graph-body"):
-            yield Static(tr(self._LEGEND), id="graph-legend", markup=True)
+            yield Static(
+                "[b]凡例[/b]   [$accent]→[/] 現在地   [$accent]▸[/] 通過経路   "
+                "[$text-muted]·[/] 場面   [$text-muted]○[/] 未探索の選択肢   "
+                "★ エンディング   ◆ 主要場面   [+] 画像あり   ♪ 音声あり"
+                if get_language() == "ja" else self._LEGEND,
+                id="graph-legend",
+                markup=True,
+            )
             yield self._tree
         yield Footer()
 
