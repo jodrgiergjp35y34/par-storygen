@@ -288,6 +288,10 @@ class StoryGenApp(App[None]):
                         narration_style=narration_style,
                     )
                 ),
+                outline_agent_factory=lambda theme, characters, tone, target: agent_mod.build_story_outline_agent(  # pyright: ignore[reportArgumentType]
+                    self._text_model,
+                    native_output=self._config.text_config.provider == "ollama",
+                ),
                 adapt_agent_factory=lambda theme: agent_mod.build_adapt_backstory_agent(  # pyright: ignore[reportArgumentType]
                     self._text_model,
                     theme=theme,
