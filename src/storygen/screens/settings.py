@@ -297,13 +297,13 @@ class SettingsScreen(Screen[None]):
             disabled=True,
         )
         self._ref_warning = Static(
-            "[!] Selected provider(s) don't support reference images. "
-            "Character visual consistency will degrade across scenes.",
+            tr("[!] Selected provider(s) don't support reference images. ")
+            tr("Character visual consistency will degrade across scenes."),
             id="image-ref-warning",
         )
         self._ref_warning.display = False
         self._ollama_warning = Static(
-            "Ollama requires >=0.13.3 running locally. Image gen is macOS-only as of 2026-04.",
+            tr("Ollama requires >=0.13.3 running locally. Image gen is macOS-only as of 2026-04."),
             id="image-ollama-warning",
         )
         self._ollama_warning.display = False
