@@ -67,11 +67,12 @@ class ConfirmModal(Screen[bool]):
         with Vertical(id="confirm-box"):
             yield Static(self._message, id="confirm-message", markup=False)
             with Horizontal(id="confirm-buttons"):
-                yield Button(self._cancel_label, id="confirm-no")
-                yield Button(self._confirm_label, id="confirm-yes", variant="error")
+                yield Button(tr(self._cancel_label), id="confirm-no")
+                yield Button(tr(self._confirm_label), id="confirm-yes", variant="error")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         self.dismiss(event.button.id == "confirm-yes")
 
     def action_cancel(self) -> None:
         self.dismiss(False)
+from storygen.i18n import tr
