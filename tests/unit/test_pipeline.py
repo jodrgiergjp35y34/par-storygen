@@ -2442,6 +2442,25 @@ async def test_pipeline_edit_scene_skips_when_art_disabled(
     app_state.set_art_enabled(True)
 
 
+# --- NPC memory merge tests ---
+
+
+@pytest.mark.asyncio
+async def test_pipeline_merges_character_memory_updates(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    save = _bootstrap_save(tmp_path, monkeypatch)
+    from storygen.core.models import CharacterMemoryUpdate
+    save.characters.append(_char("mira", "Mira"))
+    beat = StoryBeat(narration="Mira hears the promise.", choices=[Choice(id="c1", text="leave")], is_major=False, is_ending=False, character_memory_updates=[CharacterMemoryUpdate(character_id="mira", text="The player promised to return.", kind="promise", importance=3)])
+    plan = IllustrationPlan(should_illustrate=False, image_prompt="", featured_character_ids=[], reasoning="")
+    pipeline = BeatPipeline(beat_agent=FakeBeatAgent(beat), illustration_agent=FakeIllustrationAgent(plan), summary_agent=None, image_provider=FakeImageProvider(), callbacks=PipelineCallbacks())
+    await pipeline.advance(save, from_node_id="root", choice_id="c1")
+    mira = next(character for character in save.characters if character.id == "mira")
+    assert len(mira.memories) == 1
+    assert mira.memories[0].text == "The player promised to return."
+    assert mira.memories[0].importance == 3
+    assert mira.memories[0].updated_at_node_id != "pending"
+
+
 # --- Relationship merge tests ---
 
 
