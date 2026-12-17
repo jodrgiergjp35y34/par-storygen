@@ -95,7 +95,7 @@ class OutfitCreateModal(Screen[OutfitCreateRequest | None]):
             id="outfit-create-generate",
             variant="primary",
         )
-        self._cancel_btn = Button("Cancel", id="outfit-create-cancel")
+        self._cancel_btn = Button(tr("Cancel"), id="outfit-create-cancel")
 
     def compose(self) -> ComposeResult:
         with Vertical(id="outfit-create-box"):
@@ -103,7 +103,7 @@ class OutfitCreateModal(Screen[OutfitCreateRequest | None]):
                 f"New outfit for {self._character_name}",
                 id="outfit-create-title",
             )
-            yield Static("Name", id="outfit-create-name-label")
+            yield Static(tr("Name"), id="outfit-create-name-label")
             yield self._name_input
             yield Static(
                 "Description (e.g. 'wearing a flowing red gown with gold trim')",
@@ -221,7 +221,7 @@ class OutfitActionModal(Screen[OutfitActionResult | None]):
                 classes="outfit-action-button",
                 variant="error",
             )
-            yield Button("Cancel", id="outfit-action-cancel")
+            yield Button(tr("Cancel"), id="outfit-action-cancel")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "outfit-action-set":
