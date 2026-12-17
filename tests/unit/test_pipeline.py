@@ -2443,6 +2443,73 @@ async def test_pipeline_edit_scene_skips_when_art_disabled(
 
 
 @pytest.mark.asyncio
+async def test_pipeline_ignores_duplicate_character_ids_without_overwriting_profiles(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    save = _bootstrap_save(tmp_path, monkeypatch)
+    original_hero = _char("hero", "Hero")
+    original_hero.personality = "Patient and observant."
+    original_hero.backstory = "A cartographer from the north."
+    save.characters.append(original_hero)
+    save.player_character_id = "hero"
+
+    beat = StoryBeat(
+        narration="A new traveler joins the party.",
+        choices=[Choice(id="c1", text="welcome them")],
+        is_major=False,
+        is_ending=False,
+        new_characters=[
+            _char("hero", "Impostor Hero"),
+            _char("newcomer", "Mira"),
+            _char("newcomer", "Different Mira"),
+        ],
+    )
+    notified: list[list[str]] = []
+    illustrated: list[list[str]] = []
+
+    async def on_new_characters(characters: list[Character]) -> None:
+        notified.append([character.id for character in characters])
+
+    class RecordingIllustrationAgent(FakeIllustrationAgent):
+        async def run(
+            self,
+            beat: StoryBeat,
+            characters: list[Character],
+            raw_sink: Any = None,
+        ) -> IllustrationPlan:
+            illustrated.append([character.id for character in characters])
+            return await super().run(beat, characters, raw_sink)
+
+    pipeline = BeatPipeline(
+        beat_agent=FakeBeatAgent(beat),
+        illustration_agent=RecordingIllustrationAgent(
+            IllustrationPlan(
+                should_illustrate=False,
+                image_prompt="",
+                featured_character_ids=[],
+                reasoning="",
+            )
+        ),
+        summary_agent=None,
+        image_provider=FakeImageProvider(),
+        callbacks=PipelineCallbacks(on_new_characters=on_new_characters),
+    )
+
+    await pipeline.advance(save, from_node_id="root", choice_id="c1")
+
+    heroes = [character for character in save.characters if character.id == "hero"]
+    newcomers = [character for character in save.characters if character.id == "newcomer"]
+    assert len(heroes) == 1
+    assert heroes[0].name == "Hero"
+    assert heroes[0].personality == "Patient and observant."
+    assert heroes[0].backstory == "A cartographer from the north."
+    assert len(newcomers) == 1
+    assert newcomers[0].name == "Mira"
+    assert notified == [["newcomer"]]
+    assert illustrated == [["newcomer"]]
+
+
+@pytest.mark.asyncio
 async def test_pipeline_never_stores_memories_for_player_character(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
