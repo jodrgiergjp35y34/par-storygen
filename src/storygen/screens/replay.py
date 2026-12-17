@@ -27,6 +27,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Footer, Header, Static
 
+from storygen.i18n import tr
 from storygen.core.models import NodeId, StoryNode
 from storygen.storage import paths
 from storygen.storage.save import GameSave
@@ -156,7 +157,7 @@ class ReplayScreen(Screen[None]):
         self.title = f"{self._save.theme.title}  ·  Replay"
         n = len(self._path)
         # 1-indexed for the user.
-        self.sub_title = f"Beat {self._cursor + 1}/{n}"
+        self.sub_title = f"{tr('Beat ')}{self._cursor + 1}/{n}"
 
     def _render_step(self) -> None:
         if not self._path:
