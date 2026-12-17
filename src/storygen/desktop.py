@@ -13,11 +13,13 @@ from collections.abc import Callable
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from storygen.desktop_wizard import DesktopWizardPage
+from storygen.desktop_audio import UiSounds
 
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
     QHBoxLayout,
+    QGridLayout,
     QLabel,
     QMainWindow,
     QPushButton,
@@ -66,6 +68,7 @@ class DesktopWindow(QMainWindow):
         self.resize(1280, 800)
         self.setMinimumSize(960, 640)
         self.setStyleSheet(STYLE)
+        self.sounds = UiSounds()
 
         root = QWidget()
         root.setObjectName("root")
@@ -115,6 +118,9 @@ class DesktopWindow(QMainWindow):
             "この画面は現在デザイン基盤です。音量調整・Ollama・ComfyUIの設定は順次接続します。",
         ))
         self.select_page(0)
+        # One shared sound layer covers navigation, wizard actions and cards.
+        for control in self.findChildren(QPushButton):
+            control.clicked.connect(lambda _checked=False: self.sounds.play("click"))
 
     def add_nav(self, layout: QVBoxLayout, label: str, index: int) -> None:
         button = QPushButton(label)
@@ -159,6 +165,7 @@ class DesktopWindow(QMainWindow):
         hero_layout = QVBoxLayout(hero)
         hero_layout.setContentsMargins(30, 28, 30, 28)
         hero_layout.setSpacing(14)
+        hero_layout.addWidget(self.pixel_banner())
         hero_layout.addWidget(self.eyebrow("A NEW ADVENTURE AWAITS"))
         hero_title = QLabel("物語を始めよう")
         hero_title.setObjectName("heading")
@@ -192,6 +199,34 @@ class DesktopWindow(QMainWindow):
         footer.setObjectName("muted")
         layout.addWidget(footer)
         return page
+
+    def pixel_banner(self) -> QWidget:
+        """A small hand-authored pixel motif used as a game-like header accent."""
+        pattern = [
+            "....XX......",
+            "...XXXX.....",
+            "..XXXXXX....",
+            ".XXXXXXXX...",
+            "XXXXXXXXXX..",
+            "..XX..XX....",
+        ]
+        palette = {"X": "#ffca5c", ".": "transparent"}
+        widget = QWidget()
+        grid = QGridLayout(widget)
+        grid.setContentsMargins(0, 4, 0, 4)
+        grid.setSpacing(2)
+        for row, line in enumerate(pattern):
+            for column, cell in enumerate(line):
+                if cell == ".":
+                    continue
+                pixel = QFrame()
+                pixel.setFixedSize(7, 7)
+                pixel.setStyleSheet(
+                    f"background: {palette[cell]}; border: 1px solid #ffe18b;"
+                )
+                grid.addWidget(pixel, row, column)
+        widget.setFixedHeight(54)
+        return widget
 
     def quick_card(self, title: str, detail: str, action: Callable[[], None]) -> QFrame:
         card = QFrame()
