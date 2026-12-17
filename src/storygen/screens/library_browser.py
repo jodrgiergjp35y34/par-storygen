@@ -32,6 +32,7 @@ from textual.containers import Center, Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Static
 
+from storygen.i18n import tr
 from storygen.core.models import Character
 from storygen.diagnostics import log_character_creation
 from storygen.screens._confirm_modal import ConfirmModal
@@ -166,7 +167,7 @@ class _ImportModeModal(Screen[str | None]):
                 " name/personality/looks intact.",
                 id="mode-adapt-note",
             )
-            yield Button("Cancel", id="mode-cancel")
+            yield Button(tr("Cancel"), id="mode-cancel")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "mode-keep":
@@ -346,7 +347,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
         self._creating = True
         try:
             self._rebuild()
-            self.notify("Generating character…", timeout=120)
+            self.notify(tr("Generating character…"), timeout=120)
             self._create_character_worker(request)
         except Exception as exc:
             log_character_creation(
@@ -394,14 +395,14 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
                     log_character_creation(
                         stage="text_generation", outcome="empty_output", **text_context
                     )
-                    self.notify("LLM returned no characters.", severity="error", timeout=5)
+                    self.notify(tr("LLM returned no characters."), severity="error", timeout=5)
                     return
                 first = raw_output[0]  # type: ignore[reportUnknownVariableType]
                 if not isinstance(first, Character):
                     log_character_creation(
                         stage="text_generation", outcome="invalid_output", **text_context
                     )
-                    self.notify("LLM returned unexpected type.", severity="error", timeout=5)
+                    self.notify(tr("LLM returned unexpected type."), severity="error", timeout=5)
                     return
                 char: Character = first
                 if request.name:
@@ -419,7 +420,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
                         timeout=15,
                     )
                 else:
-                    self.notify("Character generation failed.", severity="error", timeout=5)
+                    self.notify(tr("Character generation failed."), severity="error", timeout=5)
                 return
 
             log_character_creation(stage="text_generation", outcome="succeeded", **text_context)
@@ -440,7 +441,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
                         stage="portrait_generation", outcome="failed", error=exc, **image_context
                     )
                     _logger.debug("Portrait generation failed", exc_info=True)
-                    self.notify("Portrait generation failed.", severity="warning", timeout=5)
+                    self.notify(tr("Portrait generation failed."), severity="warning", timeout=5)
                 else:
                     log_character_creation(
                         stage="portrait_generation", outcome="succeeded", **image_context
@@ -723,7 +724,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
         """Open the library character's portrait in the OS image viewer."""
         path = library_portrait_path(library_id)
         if not path.exists():
-            self.notify("Portrait missing — nothing to open.", severity="warning", timeout=5)
+            self.notify(tr("Portrait missing — nothing to open."), severity="warning", timeout=5)
             return
         open_in_system_viewer(path)
 
@@ -738,7 +739,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
         """
         entry = self._entries.get(library_id)
         if entry is None:
-            self.notify("Library entry no longer exists.", severity="error")
+            self.notify(tr("Library entry no longer exists."), severity="error")
             self._rebuild()
             return
         if self._image_provider is None:
@@ -810,7 +811,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
                 png_bytes = buf.getvalue()
         except Exception:
             _logger.debug("Failed to load reference image", exc_info=True)
-            self.notify("Failed to load image.", severity="error", timeout=5)
+            self.notify(tr("Failed to load image."), severity="error", timeout=5)
             return
 
         if result.mode == "use_as_is":
@@ -823,7 +824,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
             )
         else:
             if self._image_provider is None:
-                self.notify("No image provider configured.", severity="error", timeout=5)
+                self.notify(tr("No image provider configured."), severity="error", timeout=5)
                 return
             self.notify(f"Generating style-transfer portrait for {entry.name}…", timeout=120)
             try:
@@ -867,7 +868,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
         """Open the import-mode modal; on Keep as-is, dismiss with the entry."""
         entry = self._entries.get(library_id)
         if entry is None:
-            self.notify("Library entry no longer exists.", severity="error")
+            self.notify(tr("Library entry no longer exists."), severity="error")
             self._rebuild()
             return
         if not library_portrait_path(entry.id).exists():
@@ -894,7 +895,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
         """Open the edit modal; on save, persist the updated LibraryCharacter."""
         entry = self._entries.get(library_id)
         if entry is None:
-            self.notify("Library entry no longer exists.", severity="error")
+            self.notify(tr("Library entry no longer exists."), severity="error")
             self._rebuild()
             return
 
@@ -943,7 +944,7 @@ class CharacterCatalogScreen(Screen[LibraryPick | None]):
         """Confirm + delete; rebuild the list on success."""
         entry = self._entries.get(library_id)
         if entry is None:
-            self.notify("Library entry no longer exists.", severity="error")
+            self.notify(tr("Library entry no longer exists."), severity="error")
             self._rebuild()
             return
 
