@@ -21,6 +21,7 @@ from textual.events import Click
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Static
 
+from storygen.i18n import tr
 from storygen.core.models import Character, CharacterOutfit
 from storygen.images.base import ImageProvider
 from storygen.images.constants import (
@@ -536,7 +537,7 @@ class PortraitsScreen(Screen[None]):
     def _handle_export(self, char_id: str, _button: Button) -> None:
         char = self._find_char(char_id)
         if char is None:
-            self.notify("Character not found", severity="error")
+            self.notify(tr("Character not found"), severity="error")
             return
         self._export_to_library(char)
 
@@ -623,7 +624,7 @@ class PortraitsScreen(Screen[None]):
             self.notify(f"Exported '{char.name}' to library.", timeout=5)
         except Exception:
             _logger.debug("Export failed", exc_info=True)
-            self.notify("Export failed — check logs for details.", severity="error", timeout=5)
+            self.notify(tr("Export failed — check logs for details."), severity="error", timeout=5)
 
     @work(exit_on_error=False)
     async def _regenerate_worker(self, char: Character, button: Button) -> None:
@@ -673,7 +674,7 @@ class PortraitsScreen(Screen[None]):
             self.notify(f"Regenerated portrait for {char.name} (v{version}).", timeout=5)
         except Exception:
             _logger.debug("Portrait regeneration failed", exc_info=True)
-            self.notify("Portrait regeneration failed.", severity="error", timeout=5)
+            self.notify(tr("Portrait regeneration failed."), severity="error", timeout=5)
         finally:
             self._regen_busy.discard(char.id)
             if not self._regen_busy:
@@ -768,7 +769,7 @@ class PortraitsScreen(Screen[None]):
             self.notify(f"Edit-regenerated portrait for {char.name} (v{version}).", timeout=5)
         except Exception:
             _logger.debug("Portrait edit-regen failed", exc_info=True)
-            self.notify("Portrait edit-regen failed.", severity="error", timeout=5)
+            self.notify(tr("Portrait edit-regen failed."), severity="error", timeout=5)
 
     # ---- Bio edit flow ---------------------------------------------------
 
@@ -854,7 +855,7 @@ class PortraitsScreen(Screen[None]):
                 png_bytes = buf.getvalue()
         except Exception:
             _logger.debug("Failed to load reference image", exc_info=True)
-            self.notify("Failed to load image.", severity="error", timeout=5)
+            self.notify(tr("Failed to load image."), severity="error", timeout=5)
             return
 
         # Write reference image atomically.
@@ -887,7 +888,7 @@ class PortraitsScreen(Screen[None]):
                 )
             except Exception:
                 _logger.debug("Style-transfer failed", exc_info=True)
-                self.notify("Style-transfer failed.", severity="error", timeout=5)
+                self.notify(tr("Style-transfer failed."), severity="error", timeout=5)
                 return
             version = paths.next_portrait_version(save_id, char.id)
             portrait_path = paths.character_portrait_path(save_id, char.id, version=version)
@@ -1002,7 +1003,7 @@ class PortraitsScreen(Screen[None]):
             )
         except Exception:
             _logger.debug("Outfit generation failed", exc_info=True)
-            self.notify("Outfit generation failed.", severity="error", timeout=5)
+            self.notify(tr("Outfit generation failed."), severity="error", timeout=5)
         finally:
             self._outfit_create_busy.discard(char.id)
             self._rebuild()
