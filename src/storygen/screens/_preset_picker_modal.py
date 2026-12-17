@@ -14,6 +14,7 @@ from textual.events import Click
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Label, Static
 
+from storygen.i18n import tr
 from storygen.core.presets import StoryPreset
 
 
@@ -21,7 +22,7 @@ class PresetPickerModal(Screen[StoryPreset | None]):
     """Modal to pick a story preset. Dismisses with the selected preset or None."""
 
     BINDINGS: ClassVar[list[Binding]] = [
-        Binding("escape", "cancel", "Cancel"),
+        Binding("escape", "cancel", tr("Cancel")),
     ]
 
     def __init__(self, presets: list[StoryPreset]) -> None:
@@ -31,7 +32,7 @@ class PresetPickerModal(Screen[StoryPreset | None]):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
         with Vertical(id="preset-modal-box"):
-            yield Label("Choose a Preset", id="preset-modal-title")
+            yield Label(tr("Choose a Preset"), id="preset-modal-title")
             with VerticalScroll(id="preset-list"):
                 for preset in self._presets:
                     yield Static(
@@ -40,7 +41,7 @@ class PresetPickerModal(Screen[StoryPreset | None]):
                         classes="preset-card",
                     )
             with Vertical(id="preset-modal-buttons"):
-                yield Button("Cancel", id="preset-cancel")
+                yield Button(tr("Cancel"), id="preset-cancel")
         yield Footer()
 
     def on_click(self, event: Click) -> None:
