@@ -45,6 +45,7 @@ from storygen.storage.app_state import (
     coerce_reader_level,
 )
 from storygen.tts.player import TTSPlayer
+from storygen.i18n import get_language, set_language, tr
 
 PACING_OPTIONS: list[tuple[str, str]] = [
     ("Slow", "slow"),
@@ -206,6 +207,12 @@ class SettingsScreen(Screen[None]):
         # no-op while only the primary provider Select is initializing.
         self._suppress_provider_handler: bool = False
         self._suppress_image_provider_handler: bool = False
+
+        # --- UI language ---
+        self._language_select: Select[str] = Select(
+            [("English", "en"), ("日本語", "ja")],
+            value=get_language(), allow_blank=False, id="ui-language-select",
+        )
 
         # --- Text provider widgets (editable) ---
         self._provider_select: Select[str] = Select(
@@ -437,170 +444,172 @@ class SettingsScreen(Screen[None]):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
         with VerticalScroll(id="settings-body"):
-            yield Static("Text provider", classes="section")
-            yield Label("Provider")
+            yield Static(tr("Language"), classes="section")
+            yield self._language_select
+            yield Static(tr("Text provider"), classes="section")
+            yield Label(tr("Provider"))
             yield self._provider_select
-            yield Label("Model")
+            yield Label(tr("Model"))
             yield self._model_input
-            yield Label("Base URL (blank = use provider default)")
+            yield Label(tr("Base URL (blank = use provider default)"))
             yield self._base_url_input
-            yield Label("API key (blank = use provider env var)")
+            yield Label(tr("API key (blank = use provider env var)"))
             yield self._text_api_key_input
             yield self._api_key_status
             yield self._suggested
 
-            yield Static("Art generation provider (scenes + covers)", classes="section")
-            yield Button("Open Style Gallery", id="btn-style-gallery", variant="primary")
-            yield Label("Provider")
+            yield Static(tr("Art generation provider (scenes + covers)"), classes="section")
+            yield Button(tr("Open Style Gallery"), id="btn-style-gallery", variant="primary")
+            yield Label(tr("Provider"))
             yield self._image_provider_select
-            yield Label("Model")
+            yield Label(tr("Model"))
             yield self._image_model_select
             yield self._image_model_input
-            yield Label("Base URL (blank = use provider default)")
+            yield Label(tr("Base URL (blank = use provider default)"))
             yield self._image_base_url_input
-            yield Label("API key (blank = use provider env var)")
+            yield Label(tr("API key (blank = use provider env var)"))
             yield self._image_api_key_input
             yield self._image_api_key_status
             yield self._image_suggested
-            yield Label("Fallback provider (optional)")
+            yield Label(tr("Fallback provider (optional)"))
             yield self._fallback_select
-            yield Label("Fallback model")
+            yield Label(tr("Fallback model"))
             yield self._fallback_model_input
             yield self._ref_warning
             yield self._ollama_warning
 
-            yield Static("Character portrait provider", classes="section")
-            yield Label("Provider")
+            yield Static(tr("Character portrait provider"), classes="section")
+            yield Label(tr("Provider"))
             yield self._character_image_provider_select
-            yield Label("Model")
+            yield Label(tr("Model"))
             yield self._character_image_model_select
             yield self._character_image_model_input
-            yield Label("Base URL (blank = use provider default)")
+            yield Label(tr("Base URL (blank = use provider default)"))
             yield self._character_image_base_url_input
-            yield Label("API key (blank = use provider env var)")
+            yield Label(tr("API key (blank = use provider env var)"))
             yield self._char_image_api_key_input
             yield self._character_image_api_key_status
             yield self._character_image_suggested
 
-            yield Static("Wizard defaults", classes="section")
-            yield Label("Default theme")
+            yield Static(tr("Wizard defaults"), classes="section")
+            yield Label(tr("Default theme"))
             yield self._theme_area
-            yield Label("Default tone")
+            yield Label(tr("Default tone"))
             yield self._tone_select
             yield self._tone_descriptor
-            yield Label("Default narration style")
+            yield Label(tr("Default narration style"))
             yield self._style_select
-            yield Label("Default art style")
+            yield Label(tr("Default art style"))
             yield self._art_style_input
-            yield Label("Default story length (major beats)")
+            yield Label(tr("Default story length (major beats)"))
             yield self._length_input
-            yield Label("Default reader level")
+            yield Label(tr("Default reader level"))
             yield self._reader_level_select
-            yield Label("Default pacing")
+            yield Label(tr("Default pacing"))
             yield self._pacing_select
-            yield Label("Default character requirements")
+            yield Label(tr("Default character requirements"))
             yield self._char_area
 
-            yield Static("Image generation", classes="section")
+            yield Static(tr("Image generation"), classes="section")
             with Horizontal(classes="switch-row"):
                 yield self._art_switch
                 yield Static(
-                    "Enable image generation (portraits + scenes)",
+                    tr("Enable image generation (portraits + scenes)"),
                     classes="switch-label",
                 )
             with Horizontal(classes="switch-row"):
                 yield self._streaming_switch
                 yield Static(
-                    "Stream partial scene previews (OpenAI only — adds ~5% cost)",
+                    tr("Stream partial scene previews (OpenAI only — adds ~5% cost)"),
                     classes="switch-label",
                 )
             with Horizontal(classes="switch-row"):
                 yield self._auto_open_art_switch
                 yield Static(
-                    "Auto-open full-res images in system viewer when generated",
+                    tr("Auto-open full-res images in system viewer when generated"),
                     classes="switch-label",
                 )
-            yield Label("Graphics protocol")
+            yield Label(tr("Graphics protocol"))
             yield self._graphics_mode_select
 
-            yield Static("Branch prefetch", classes="section")
+            yield Static(tr("Branch prefetch"), classes="section")
             with Horizontal(classes="switch-row"):
                 yield self._prefetch_switch
                 yield Static(
-                    "Enable branch prefetch (generates next beats while you read — extra LLM cost)",
+                    tr("Enable branch prefetch (generates next beats while you read — extra LLM cost)"),
                     classes="switch-label",
                 )
             with Horizontal(classes="switch-row"):
                 yield self._prefetch_images_switch
                 yield Static(
-                    "Prefetch scene images too (extra image cost)",
+                    tr("Prefetch scene images too (extra image cost)"),
                     classes="switch-label",
                 )
 
-            yield Static("Developer", classes="section")
+            yield Static(tr("Developer"), classes="section")
             with Horizontal(classes="switch-row"):
                 yield self._llm_cache_switch
                 yield Static(
-                    "Cache raw LLM exchanges for debugging (no gameplay effect)",
+                    tr("Cache raw LLM exchanges for debugging (no gameplay effect)"),
                     classes="switch-label",
                 )
             with Horizontal(classes="switch-row"):
                 yield self._auto_select_switch
                 yield Static(
-                    "Auto-select choices (random, waits for image + TTS)",
+                    tr("Auto-select choices (random, waits for image + TTS)"),
                     classes="switch-label",
                 )
 
-            yield Static("Narrative Recap", classes="section")
+            yield Static(tr("Narrative Recap"), classes="section")
             with Horizontal(classes="switch-row"):
                 yield self._auto_recap_switch
                 yield Static(
-                    "Auto-show recap every N major beats",
+                    tr("Auto-show recap every N major beats"),
                     classes="switch-label",
                 )
             with Horizontal(classes="switch-row"):
                 yield self._resume_recap_switch
                 yield Static(
-                    "Show recap when resuming a story",
+                    tr("Show recap when resuming a story"),
                     classes="switch-label",
                 )
             with Horizontal(classes="setting-row"):
-                yield Label("Interval (major beats):")
+                yield Label(tr("Interval (major beats):"))
                 yield self._recap_interval_input
 
-            yield Static("Text-to-speech", classes="section")
-            yield Label("Provider")
+            yield Static(tr("Text-to-speech"), classes="section")
+            yield Label(tr("Provider"))
             yield self._tts_provider_select
-            yield Label("API key (blank = use provider env var)")
+            yield Label(tr("API key (blank = use provider env var)"))
             yield self._tts_api_key_input
             yield self._tts_api_key_status
-            yield Label("Voice")
+            yield Label(tr("Voice"))
             with Horizontal(classes="switch-row"):
                 yield self._tts_voice_select
-                yield Button("Preview", id="btn-preview-voice", variant="default")
-                yield Button("Refresh", id="btn-refresh-tts-voices", variant="default")
+                yield Button(tr("Preview"), id="btn-preview-voice", variant="default")
+                yield Button(tr("Refresh"), id="btn-refresh-tts-voices", variant="default")
             with Horizontal(classes="switch-row"):
                 yield self._tts_auto_read_switch
                 yield Static(
-                    "Auto-read story beats aloud when generated",
+                    tr("Auto-read story beats aloud when generated"),
                     classes="switch-label",
                 )
             with Horizontal(classes="switch-row"):
                 yield self._tts_auto_read_recap_switch
                 yield Static(
-                    "Generate/play audio for recaps when shown",
+                    tr("Generate/play audio for recaps when shown"),
                     classes="switch-label",
                 )
             with Horizontal(classes="switch-row"):
                 yield self._tts_pregenerate_prefetch_switch
                 yield Static(
-                    "Pregenerate audio during branch prefetch (uses current voice; spends provider credits)",
+                    tr("Pregenerate audio during branch prefetch (uses current voice; spends provider credits)"),
                     classes="switch-label",
                 )
 
             with Horizontal(id="settings-buttons"):
-                yield Button("Save", id="btn-save", variant="primary")
-                yield Button("Reset to defaults", id="btn-reset")
+                yield Button(tr("Save"), id="btn-save", variant="primary")
+                yield Button(tr("Reset to defaults"), id="btn-reset")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -1133,6 +1142,7 @@ class SettingsScreen(Screen[None]):
         """Return the current Settings-owned widget values for dirty checks."""
         tts_voice = self._tts_voice_select.value
         return (
+            self._language_select.value,
             self._provider_select.value,
             self._model_input.value,
             self._base_url_input.value,
@@ -1344,6 +1354,9 @@ class SettingsScreen(Screen[None]):
             pregenerate_prefetch_audio=tts_pregenerate_prefetch,
         )
 
+        # Save the UI language independently; the new language is applied after restart.
+        set_language(cast(str, self._language_select.value))
+
         # Single atomic write so a crash mid-save can't leave partial persistence.
         # Both provider Changed messages fire afterwards; each app-level handler
         # rebuilds only its own provider so the double-fire is harmless.
@@ -1369,7 +1382,7 @@ class SettingsScreen(Screen[None]):
         self.post_message(ImageProviderChanged(image_prefs))
         self.post_message(TextProviderChanged(prefs))
         self.post_message(TTSPrefsChanged(tts_prefs))
-        self.notify("Settings saved.", timeout=3)
+        self.notify(tr("Language saved. Restart the app to apply it everywhere."), timeout=5)
 
     def _reset_widgets(self) -> None:
         """Reset widgets to constants without persisting (user must press Save)."""
