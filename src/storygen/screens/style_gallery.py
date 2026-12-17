@@ -18,6 +18,7 @@ from textual.containers import Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Button, Checkbox, Footer, Header, Input, Label, Static
 
+from storygen.i18n import tr
 from storygen.images.pricing import image_cost
 from storygen.storage import app_state
 
@@ -51,7 +52,7 @@ class StyleGalleryScreen(Screen[None]):
     """Compare image providers side-by-side with the same character portrait."""
 
     BINDINGS: ClassVar[list[Binding]] = [
-        Binding("escape", "back", "Back"),
+        Binding("escape", "back", tr("Back")),
     ]
 
     def __init__(self, config: object, image_provider: object) -> None:
@@ -63,17 +64,17 @@ class StyleGalleryScreen(Screen[None]):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
         with VerticalScroll(id="gallery-body"):
-            yield Label("Image Style Gallery", id="gallery-title")
+            yield Label(tr("Image Style Gallery"), id="gallery-title")
             yield Label(
                 "Compare how different providers render the same character portrait.",
                 id="gallery-desc",
             )
 
             with Vertical(id="gallery-config"):
-                yield Label("Character description:")
+                yield Label(tr("Character description:"))
                 yield Input(value=_DEFAULT_CHARACTER, id="gallery-char-desc")
 
-                yield Label("Providers to compare:")
+                yield Label(tr("Providers to compare:"))
                 for pid, pname, default_model in _PROVIDER_OPTIONS:
                     env_var = app_state.IMAGE_API_KEY_ENV.get(pid)
                     has_key = env_var is None or bool(os.environ.get(env_var, ""))
@@ -82,12 +83,12 @@ class StyleGalleryScreen(Screen[None]):
                         label += " — no API key"
                     yield Checkbox(label, id=f"gallery-cb-{pid}", value=False)
 
-                yield Button("Generate Comparison", id="gallery-gen", variant="primary")
+                yield Button(tr("Generate Comparison"), id="gallery-gen", variant="primary")
 
             with Vertical(id="gallery-results"):
                 pass
 
-            yield Button("Back to Settings", id="gallery-back")
+            yield Button(tr("Back to Settings"), id="gallery-back")
         yield Footer()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -105,7 +106,7 @@ class StyleGalleryScreen(Screen[None]):
 
         desc = self.query_one("#gallery-char-desc", Input).value.strip()
         if not desc:
-            self.notify("Enter a character description", severity="warning", timeout=3)
+            self.notify(tr("Enter a character description"), severity="warning", timeout=3)
             return
 
         selected: list[tuple[str, str, str]] = []
@@ -115,7 +116,7 @@ class StyleGalleryScreen(Screen[None]):
                 selected.append((pid, pname, default_model))
 
         if not selected:
-            self.notify("Select at least one provider", severity="warning", timeout=3)
+            self.notify(tr("Select at least one provider"), severity="warning", timeout=3)
             return
 
         results = self.query_one("#gallery-results", Vertical)
