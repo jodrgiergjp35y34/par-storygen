@@ -269,7 +269,7 @@ class GraphScreen(Screen[None]):
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
         with VerticalScroll(id="graph-body"):
-            yield Static(self._LEGEND, id="graph-legend", markup=True)
+            yield Static(tr(self._LEGEND), id="graph-legend", markup=True)
             yield self._tree
         yield Footer()
 
@@ -289,7 +289,7 @@ class GraphScreen(Screen[None]):
         self.title = self._save.theme.title
         cost = f"${self._save.total_image_cost_usd:.4f}"
         n_nodes = len(self._save.nodes)
-        self.sub_title = f"{cost}  ·  Graph ({n_nodes} nodes)"
+        self.sub_title = f"{cost}  ·  {tr('Graph')}（{n_nodes}場面）"
 
     def _build_tree(self) -> None:
         """Populate the tree from the save's root node, recursively."""
