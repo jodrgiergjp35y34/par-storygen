@@ -678,4 +678,4 @@ async def test_player_character_picker_only_appears_on_confirm_step(
         await pilot.pause()
 
         assert picker.display
-        assert picker.value is Select.BLANK
+        assert picker.value is Select.NULL
