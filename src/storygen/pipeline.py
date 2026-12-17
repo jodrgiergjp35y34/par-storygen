@@ -63,6 +63,9 @@ def _merge_character_memories(
     """Persist durable NPC memories, retaining at most 12 per character."""
     by_id = {character.id: index for index, character in enumerate(save.characters)}
     for update in updates:
+        # The protagonist is controlled by the player, not an NPC memory agent.
+        if update.character_id == save.player_character_id:
+            continue
         index = by_id.get(update.character_id)
         if index is None:
             continue
