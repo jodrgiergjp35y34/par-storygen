@@ -14,6 +14,7 @@ from storygen.core.models import (
     ReaderLevel,
     Recap,
     StoryBeat,
+    StoryOutline,
     Summary,
     Theme,
     Tone,
@@ -108,6 +109,17 @@ def build_adapt_backstory_agent(
         model=model,
         output_type=NativeOutput(AdaptedBackstory) if native_output else AdaptedBackstory,
         system_prompt=prompts.adapt_backstory_system_prompt(theme),
+    )
+
+
+def build_story_outline_agent(
+    model: Model, *, native_output: bool = False
+) -> Agent[None, StoryOutline]:
+    """Build an agent that plans the broad story arc before play begins."""
+    return Agent(
+        model=model,
+        output_type=NativeOutput(StoryOutline) if native_output else StoryOutline,
+        system_prompt=prompts.story_outline_system_prompt(),
     )
 
 
