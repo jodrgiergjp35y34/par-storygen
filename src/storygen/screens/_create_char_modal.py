@@ -13,6 +13,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Input, Static, TextArea
 
+from storygen.i18n import tr
 from storygen.widgets.image_util import pixels_from_image
 
 
@@ -104,8 +105,8 @@ class CreateCharacterModal(Screen[CreateCharRequest | None]):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="create-char-box"):
-            yield Static("Create New Character", id="create-char-title")
-            yield Static("Name", id="create-char-name-label")
+            yield Static(tr("Create New Character"), id="create-char-title")
+            yield Static(tr("Name"), id="create-char-name-label")
             yield self._name_input
             yield Static(
                 "Describe the character (personality, role, appearance — "
@@ -113,7 +114,7 @@ class CreateCharacterModal(Screen[CreateCharRequest | None]):
                 id="create-char-concept-label",
             )
             yield self._concept_area
-            yield Static("Reference image (optional)", id="create-char-ref-label")
+            yield Static(tr("Reference image (optional)"), id="create-char-ref-label")
             with Horizontal():
                 yield self._ref_path_input
                 yield self._ref_browse_btn
