@@ -190,11 +190,11 @@ class LoadGameScreen(Screen[None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("escape", "app.pop_screen", "Back"),
-        ("j", "focus_next_row", "▼ Next"),
-        ("k", "focus_prev_row", "▲ Prev"),
-        ("down", "focus_next_row", "▼ Next"),
-        ("up", "focus_prev_row", "▲ Prev"),
+        ("escape", "app.pop_screen", tr("Back")),
+        ("j", "focus_next_row", tr("▼ Next")),
+        ("k", "focus_prev_row", tr("▲ Prev")),
+        ("down", "focus_next_row", tr("▼ Next")),
+        ("up", "focus_prev_row", tr("▲ Prev")),
     ]
 
     def __init__(
@@ -206,7 +206,7 @@ class LoadGameScreen(Screen[None]):
         self._on_save_selected = on_save_selected
         self._image_provider_factory = image_provider_factory
         self._scroll = VerticalScroll(id="load-list")
-        self._empty_label = Static("No saved games yet.", id="load-empty")
+        self._empty_label = Static(tr("No saved games yet."), id="load-empty")
         # Set True while a load is in flight so a user who clicks a second
         # Load button while the pipeline is still booting doesn't fire two
         # parallel _start_game handlers.
