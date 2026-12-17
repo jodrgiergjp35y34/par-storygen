@@ -183,8 +183,8 @@ def test_text_providers_never_claim_ref_support() -> None:
         )
 
 
-def test_ollama_loopback_policy_consistent() -> None:
-    """Ollama is the only provider with allows_loopback_base_url=True.
+def test_local_provider_loopback_policy_consistent() -> None:
+    """Ollama and ComfyUI are the local providers allowed to use loopback URLs.
 
     Mirrors storygen_api.security._PROVIDER_VALIDATORS. If this changes,
     security.py's allow_loopback argument must change too — flag in the
@@ -195,7 +195,7 @@ def test_ollama_loopback_policy_consistent() -> None:
             f"text {pid!r} loopback flag {info.allows_loopback_base_url} diverges from security.py"
         )
     for pid, info in IMAGE_PROVIDERS.items():
-        assert info.allows_loopback_base_url == (pid == "ollama"), (
+        assert info.allows_loopback_base_url == (pid in {"ollama", "comfyui"}), (
             f"image {pid!r} loopback flag {info.allows_loopback_base_url} diverges from security.py"
         )
 
