@@ -12,6 +12,8 @@ from collections.abc import Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
+from storygen.desktop_wizard import DesktopWizardPage
+
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -99,10 +101,7 @@ class DesktopWindow(QMainWindow):
         layout.addWidget(self.pages, 1)
 
         self.pages.addWidget(self.home_page())
-        self.pages.addWidget(self.info_page(
-            "新しい物語", "世界を設定し、あなただけの物語を始めましょう。",
-            "物語作成ウィザードは、既存の生成エンジンと接続する次の開発段階で実装します。",
-        ))
+        self.pages.addWidget(DesktopWizardPage())
         self.pages.addWidget(self.info_page(
             "物語ライブラリ", "これまでの冒険を、ここから再開できます。",
             "既存のセーブデータを読み込む画面は、次の統合作業で接続します。セーブデータは変更しません。",
