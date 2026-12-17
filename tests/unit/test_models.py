@@ -16,6 +16,7 @@ from storygen.core.models import (
     ImageProviderConfig,
     Relationship,
     RelationshipType,
+    StoryOutline,
     StoredChoice,
     StoryBeat,
     StoryNode,
@@ -74,6 +75,16 @@ def test_illustration_plan_defaults() -> None:
         reasoning="dialogue only",
     )
     assert plan.should_illustrate is False
+
+
+def test_story_outline_round_trip() -> None:
+    outline = StoryOutline(
+        summary="A long journey.",
+        major_events=["A discovery"],
+        possible_directions=["Return home", "Continue onward"],
+        open_threads=["A missing friend"],
+    )
+    assert StoryOutline.model_validate_json(outline.model_dump_json()) == outline
 
 
 def test_story_node_round_trip() -> None:
