@@ -20,6 +20,7 @@ from __future__ import annotations
 from typing import ClassVar, Literal
 
 from pydantic import BaseModel
+from storygen.i18n import tr
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
@@ -76,14 +77,14 @@ class OutfitCreateModal(Screen[OutfitCreateRequest | None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("escape", "cancel", "Cancel"),
+        ("escape", "cancel", tr("Cancel")),
     ]
 
     def __init__(self, character_name: str) -> None:
         super().__init__()
         self._character_name = character_name
         self._name_input = Input(
-            placeholder="e.g. ballroom gown",
+            placeholder=tr("e.g. ballroom gown"),
             id="outfit-create-name",
         )
         self._desc_area = TextArea(
@@ -91,7 +92,7 @@ class OutfitCreateModal(Screen[OutfitCreateRequest | None]):
             id="outfit-create-desc",
         )
         self._generate_btn = Button(
-            "Generate",
+            tr("Generate"),
             id="outfit-create-generate",
             variant="primary",
         )
@@ -106,7 +107,7 @@ class OutfitCreateModal(Screen[OutfitCreateRequest | None]):
             yield Static(tr("Name"), id="outfit-create-name-label")
             yield self._name_input
             yield Static(
-                "Description (e.g. 'wearing a flowing red gown with gold trim')",
+                tr("Description (e.g. 'wearing a flowing red gown with gold trim')"),
                 id="outfit-create-desc-label",
             )
             yield self._desc_area
@@ -182,7 +183,7 @@ class OutfitActionModal(Screen[OutfitActionResult | None]):
     """
 
     BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
-        ("escape", "cancel", "Cancel"),
+        ("escape", "cancel", tr("Cancel")),
     ]
 
     def __init__(
